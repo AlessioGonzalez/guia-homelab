@@ -8,9 +8,6 @@ Guía paso a paso para convertir un PC o portátil viejo con Debian en el servid
 
 Está escrita a partir de una instalación real, probada en un Ryzen 3 con 5,6 GiB de RAM.
 
-## Cómo leerla
-
-Abre [`guia-homelab.html`](guia-homelab.html) en el navegador. Para verla como página web, activa GitHub Pages en el repositorio (Settings → Pages → rama `main`, carpeta `/`) y abre `https://<tu-usuario>.github.io/<repositorio>/guia-homelab.html`.
 
 ## Fases
 
