@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual en PDF · Guía del homelab</title>
+<meta name="description" content="Manual de 43 páginas en PDF: qué es cada pieza de un servidor de casa con Debian, por qué se monta así y qué hace cada línea. Con diagnóstico, mantenimiento, glosario y ficha para imprimir. Dominio público.">
+<meta name="theme-color" content="#e6eaed">
+<link rel="canonical" href="https://alessiogonzalez.github.io/guia-homelab/manual.html">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Manual en PDF · Guía del homelab">
+<meta property="og:description" content="43 páginas: conceptos, las siete fases con cada línea explicada, diagnóstico, mantenimiento y apéndices.">
+<meta property="og:url" content="https://alessiogonzalez.github.io/guia-homelab/manual.html">
+<meta property="og:image" content="https://alessiogonzalez.github.io/guia-homelab/docs/portada.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e6eaed'/%3E%3Cpath d='M6 16 16 7l10 9v10H6z' fill='none' stroke='%2317191d' stroke-width='2'/%3E%3Ccircle cx='16' cy='19' r='3' fill='%23b83c25'/%3E%3C/svg%3E">
+<link rel="preload" href="sitio/fuentes/archivo-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="sitio/sitio.css">
+<style>
+/* Manual en PDF: portada con ficha técnica, visor de páginas reales, índice de libro. */
+.portada{padding:clamp(36px,5vw,72px) var(--pad) clamp(56px,7vw,96px)}
+.migas{font:400 13px/1 var(--mono);color:var(--tinta-2);margin:0 0 clamp(28px,4vw,52px)}
+.migas a{color:var(--tinta-2)}
+.migas span{margin:0 8px;color:var(--linea-f)}
+.portada-rejilla{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(32px,6vw,96px);align-items:center}
+.portada h1{font-size:clamp(40px,5.4vw,76px);margin-bottom:24px}
+.ficha{display:inline-block;margin-top:30px;border:1px solid var(--linea-f);border-radius:var(--r);padding:12px 16px;font:400 13px/1.7 var(--mono);color:var(--tinta);background:var(--blanco)}
+.ficha b{font-weight:400;color:var(--tinta-2)}
+.portada .hoja{max-width:420px;justify-self:end;width:100%;transform:rotate(1.2deg)}
+
+/* Visor */
+.visor-cab{max-width:62ch;margin-bottom:36px}
+.visor-cab h2{margin-bottom:16px}
+.visor{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start;outline-offset:10px}
+.visor .hoja{width:100%}
+.visor .hoja img{transition:none}
+@media(prefers-reduced-motion:no-preference){
+  .visor .hoja img{transition:opacity .18s ease,transform .18s var(--ease)}
+  .visor .hoja img.sale{opacity:0;transform:translateY(8px)}
+  .portada .hoja{transition:transform .5s var(--ease)}
+  .portada .hoja:hover{transform:rotate(0)}
+}
+.pie-hoja{display:flex;flex-direction:column;gap:6px;border-top:1.5px solid var(--tinta);padding-top:14px;margin-bottom:22px}
+.pie-hoja .visor-pag{margin:0;font:400 13px/1.4 var(--mono);color:var(--tinta-2)}
+.pie-hoja h3{font-size:clamp(24px,2.6vw,34px)}
+.pie-hoja p{color:var(--tinta-2);margin:4px 0 0;max-width:46ch}
+.mando{display:flex;align-items:center;gap:10px;margin-bottom:30px;flex-wrap:wrap}
+.mando button{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1.5px solid var(--tinta);border-radius:var(--r);background:transparent;color:var(--tinta);cursor:pointer;font:inherit;transition:background .2s,color .2s}
+.mando button:hover{background:var(--tinta);color:var(--blanco)}
+.mando button:disabled{opacity:.35;cursor:default;background:transparent;color:var(--tinta)}
+.mando .ayuda{font:400 13px/1.4 var(--mono);color:var(--tinta-2);margin-left:6px}
+.tira{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.tira a{display:block;border-radius:2px;box-shadow:0 0 0 1px var(--linea);background:var(--blanco);overflow:hidden;transition:box-shadow .2s}
+.tira a:hover{box-shadow:0 0 0 2px var(--tinta-2)}
+.tira a[aria-current="true"]{box-shadow:0 0 0 2px var(--coral)}
+.tira img{width:100%;aspect-ratio:210/297;object-fit:cover}
+.tira span{display:block;font:400 11px/1 var(--mono);padding:5px 4px 5px;text-align:center;color:var(--tinta-2);background:var(--papel)}
+.sin-js .mando{display:none}
+
+/* Índice de libro */
+.indice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin-top:44px}
+.indice h3{font:400 13px/1.3 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--tinta-2);letter-spacing:.06em;border-bottom:1.5px solid var(--tinta);padding-bottom:10px;margin-bottom:6px}
+.indice ol{list-style:none;margin:0 0 28px;padding:0}
+.indice li{display:flex;align-items:last baseline;gap:8px;padding:7px 0;font-size:16px;line-height:1.35}
+.indice li::after{content:"";order:1;flex:1;border-bottom:1px dotted var(--linea-f);align-self:last baseline;min-width:12px}
+.indice li i{order:2;font:400 13px/1 var(--mono);font-style:normal;color:var(--tinta-2);white-space:nowrap}
+.indice li b{font-weight:600;margin-right:2px}
+.indice li.sub{font-weight:600}
+
+/* Qué añade */
+.suma{list-style:none;margin:44px 0 0;padding:0;counter-reset:s;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(28px,5vw,72px)}
+.suma li{counter-increment:s;border-top:1px solid var(--linea-f);padding:20px 0 26px;display:grid;grid-template-columns:44px minmax(0,1fr)}
+.suma li::before{content:"0" counter(s);font:400 13px/1.9 var(--mono);color:var(--tinta-2)}
+.suma h3{margin-bottom:8px}
+.suma p{margin:0;color:var(--tinta-2)}
+.suma li.aviso{display:block;counter-increment:none;align-self:start;margin-top:20px;border:1px solid var(--linea-f);background:var(--blanco);padding:16px 18px;border-radius:var(--r)}
+.suma li.aviso::before{content:none}
+.suma li.aviso p{color:var(--tinta)}
+.pie .otro{flex-basis:100%;margin:0;font:400 13px/1.6 var(--mono)}
+.pie .otro a{text-decoration:underline;padding:0}
+.banda.oscura h2{margin-bottom:20px;max-width:18ch}
+
+@media(max-width:960px){
+  .portada-rejilla{grid-template-columns:1fr}
+  .portada .hoja{justify-self:start;max-width:340px;transform:none}
+  .visor{grid-template-columns:1fr}
+  .visor .hoja{max-width:440px}
+  .indice{grid-template-columns:1fr}
+  .suma{grid-template-columns:1fr}
+}
+@media(max-width:620px){
+  .tira{display:flex;overflow-x:auto;gap:10px;padding-bottom:12px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  .tira li{flex:0 0 84px;scroll-snap-align:start}
+  .mando .ayuda{display:none}
+}
+</style>
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="barra">
+  <a class="marca" href="./">
+    <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" fill="none" stroke="#17191d" stroke-width="2"/><path d="M6 16 16 7l10 9v10H6z" fill="none" stroke="#17191d" stroke-width="2"/><circle cx="16" cy="19" r="3" fill="#b83c25"/></svg>
+    <span>Guía del homelab</span>
+  </a>
+  <nav aria-label="Principal">
+    <a href="guia-homelab.html">Guía paso a paso</a>
+    <a href="manual.html" aria-current="page">Manual en PDF</a>
+    <a class="opcional" href="https://github.com/AlessioGonzalez/guia-homelab">GitHub</a>
+  </nav>
+</header>
+
+<main id="contenido">
+
+<section class="portada">
+  <div class="envoltura">
+    <p class="migas"><a href="./">Inicio</a><span aria-hidden="true">/</span>Manual en PDF</p>
+    <div class="portada-rejilla">
+      <div>
+        <h1>El manual que explica lo que la guía te pide pegar.</h1>
+        <p class="entradilla">La guía te dice qué pegar. El manual te cuenta qué es cada pieza, por qué se monta así y qué hace cada línea, para que sepas arreglarlo cuando algo falle.</p>
+        <div class="acciones">
+          <a class="boton principal" href="pdf/guia-homelab-manual.pdf" download>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg>
+            Descargar el PDF
+          </a>
+          <a class="boton" href="pdf/guia-homelab-manual.pdf" target="_blank" rel="noopener">Leer en el navegador</a>
+        </div>
+        <p class="ficha">PDF A4 con marcadores · <b>43</b> páginas · 846 KB · Licencia CC0</p>
+      </div>
+      <div class="hoja"><img src="sitio/paginas/p01.webp" width="900" height="1274" alt="Cubierta del manual: Guía del homelab, manual completo, sobre fondo azul"></div>
+    </div>
+  </div>
+</section>
+
+<section class="banda tono" aria-labelledby="t-visor">
+  <div class="envoltura">
+    <div class="visor-cab">
+      <h2 id="t-visor"><span class="num">01</span>Así es por dentro, página a página</h2>
+      <p class="entradilla">Doce páginas reales del PDF, sin retoques. Elige una o pasa con las flechas del teclado.</p>
+    </div>
+
+    <div class="visor sin-js" id="visor" role="group" aria-roledescription="visor de páginas" aria-label="Páginas del manual" tabindex="0">
+      <div class="hoja"><img id="visor-img" src="sitio/paginas/p02.webp" width="900" height="1274" alt="Índice del manual con las tres partes y los apéndices"></div>
+      <div>
+        <div class="pie-hoja" aria-live="polite">
+          <span class="visor-pag" id="visor-num">p. 2 de 43</span>
+          <h3 id="visor-tit">Índice</h3>
+          <p id="visor-desc">Las tres partes y los apéndices, con su página.</p>
+        </div>
+        <div class="mando">
+          <button type="button" id="ant" aria-label="Página anterior">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+          </button>
+          <button type="button" id="sig" aria-label="Página siguiente">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+          </button>
+          <span class="ayuda" aria-hidden="true">← → con el visor enfocado</span>
+        </div>
+        <ul class="tira" id="tira" aria-label="Miniaturas de las páginas">
+          <li><a href="sitio/paginas/p01.webp" data-p="1" data-t="Cubierta" data-d="Azul de plano, como la guía web." data-alt="Cubierta del manual: Guía del homelab, manual completo, sobre fondo azul"><img src="sitio/paginas/p01.webp" width="900" height="1274" loading="lazy" decoding="async" alt="Cubierta del manual"><span>01</span></a></li>
+          <li><a href="sitio/paginas/p02.webp" data-p="2" data-t="Índice" data-d="Las tres partes y los apéndices, con su página." data-alt="Índice del manual con las tres partes y los apéndices" aria-current="true"><img src="sitio/paginas/p02.webp" width="900" height="1274" loading="lazy" decoding="async" alt="Índice del manual"><span>02</span></a></li>
+          <li><a href="sitio/paginas/p03.webp" data-p="3" data-t="Cómo usar este manual" data-d="Qué leer primero y cómo se relaciona con la guía web." data-alt="Página «Cómo usar este manual», con la explicación de cómo leerlo junto a la guía web"><img src="sitio/paginas/p03.webp" width="900" height="1274" loading="lazy" decoding="async" alt="Página Cómo usar este manual"><span>03</span></a></li>
+          <li><a href="sitio/paginas/p06.webp" data-p="6" data-t="1. Qué vas a montar" data-d="El plano de lo que acabarás teniendo en casa." data-alt="Capítulo 1, «Qué vas a montar», con el plano de la instalación"><img src="sitio/paginas/p06.webp" width="900" height="1274" loading="lazy" decoding="async" alt="Capítulo 1 con el plano"><span>06</span></a></li>
+          <li><a href="sitio/paginas/p08.webp" data-p="8" data-t="2. La red de casa en diez minutos" data-d="Router, direcciones IP y DHCP, sin jerga." data-alt="Capítulo 2, «La red de casa en diez minutos»"><img src="sitio/paginas/p08.webp" width="900" height="1274" loading="lazy" decoding="async" alt="Capítulo 2 sobre la red de casa"><span>08</span></a></li>
+          <li><a href="sitio/paginas/p10.webp" data-p="10" data-t="3. DNS: la guía telefónica de Internet" data-d="Qué pregunta cada aparato antes de conectarse." data-alt="Capítulo 3, «DNS: la guía telefónica de Internet»"><img src="sitio/paginas/p10.webp" width="900" height="1274" loading="lazy" decoding="async" alt="Capítulo 3 sobre DNS"><span>10</span></a></li>
+          <li><a href="sitio/paginas/p19.webp" data-p="19" data-t="Fase 1: Base del servidor" data-d="Docker y Dockge, con el código explicado." data-alt="Fase 1, Base del servidor: Docker y Dockge con bloques de código"><img src="sitio/paginas/p19.webp" width="900" height="1274" loading="lazy" decoding="async" alt="Fase 1 con código de Docker y Dockge"><span>19</span></a></li>
+          <li><a href="sitio/paginas/p27.webp" data-p="27" data-t="Fase 4: VPN con WireGuard" data-d="La única puerta abierta hacia Internet." data-alt="Fase 4, VPN con WireGuard, con la configuración explicada"><img src="sitio/paginas/p27.webp" width="900" height="1274" loading="lazy" decoding="async" alt="Fase 4 sobre WireGuard"><span>27</span></a></li>
+          <li><a href="sitio/paginas/p34.webp" data-p="34" data-t="8. Cuando algo falla" data-d="Cuatro preguntas, en orden, para encontrar el fallo." data-alt="Capítulo 8, «Cuando algo falla», con las preguntas de diagnóstico"><img src="sitio/paginas/p34.webp" width="900" height="1274" loading="lazy" decoding="async" alt="Capítulo 8 de diagnóstico"><span>34</span></a></li>
+          <li><a href="sitio/paginas/p36.webp" data-p="36" data-t="9. Errores reales y su arreglo" data-d="Síntoma, causa y arreglo, en una tabla." data-alt="Capítulo 9, «Errores reales y su arreglo», con la tabla de síntoma, causa y arreglo"><img src="sitio/paginas/p36.webp" width="900" height="1274" loading="lazy" decoding="async" alt="Capítulo 9 con tabla de errores"><span>36</span></a></li>
+          <li><a href="sitio/paginas/p41.webp" data-p="41" data-t="Apéndice C: Chuleta de comandos" data-d="Los comandos de uso diario en una hoja." data-alt="Apéndice C, chuleta de comandos"><img src="sitio/paginas/p41.webp" width="900" height="1274" loading="lazy" decoding="async" alt="Apéndice C, chuleta de comandos"><span>41</span></a></li>
+          <li><a href="sitio/paginas/p42.webp" data-p="42" data-t="Apéndice D: Ficha de tu instalación" data-d="Para imprimir y rellenar a mano." data-alt="Apéndice D, ficha de tu instalación para imprimir y rellenar"><img src="sitio/paginas/p42.webp" width="900" height="1274" loading="lazy" decoding="async" alt="Apéndice D, ficha de la instalación"><span>42</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="banda" aria-labelledby="t-indice">
+  <div class="envoltura">
+    <h2 id="t-indice"><span class="num">02</span>Índice completo</h2>
+    <div class="indice">
+      <div>
+        <h3>Antes y Parte I · Entender las piezas</h3>
+        <ol>
+          <li><span>Cómo usar este manual</span><i>3</i></li>
+          <li><span><b>1</b> Qué vas a montar</span><i>6</i></li>
+          <li><span><b>2</b> La red de casa en diez minutos</span><i>8</i></li>
+          <li><span><b>3</b> DNS: la guía telefónica de Internet</span><i>10</i></li>
+          <li><span><b>4</b> Docker y Compose</span><i>11</i></li>
+          <li><span><b>5</b> El firewall: UFW</span><i>13</i></li>
+          <li><span><b>6</b> Cloudflare Tunnel y Access</span><i>14</i></li>
+          <li><span><b>7</b> WireGuard</span><i>15</i></li>
+        </ol>
+      </div>
+      <div>
+        <h3>Parte II · Montarlo paso a paso</h3>
+        <ol>
+          <li><span>Antes de empezar</span><i>17</i></li>
+          <li><span><b>Fase 1</b> Base del servidor</span><i>18</i></li>
+          <li><span><b>Fase 2</b> DNS con bloqueo</span><i>21</i></li>
+          <li><span><b>Fase 3</b> Acceso desde fuera con Cloudflare</span><i>24</i></li>
+          <li><span><b>Fase 4</b> VPN con WireGuard</span><i>26</i></li>
+          <li><span><b>Fase 5</b> Un panel propio sin dar root a la web</span><i>29</i></li>
+          <li><span><b>Fase 6</b> Qué hay en tu red</span><i>30</i></li>
+          <li><span><b>Fase 7</b> Copias y mantenimiento</span><i>31</i></li>
+        </ol>
+      </div>
+      <div>
+        <h3>Parte III · Vivir con él</h3>
+        <ol>
+          <li><span><b>8</b> Cuando algo falla</span><i>34</i></li>
+          <li><span><b>9</b> Errores reales y su arreglo</span><i>36</i></li>
+          <li><span><b>10</b> Mantenimiento y seguridad</span><i>37</i></li>
+          <li><span><b>11</b> Lo que esto no hace</span><i>38</i></li>
+        </ol>
+        <h3>Apéndices</h3>
+        <ol>
+          <li><span><b>A</b> Glosario</span><i>39</i></li>
+          <li><span><b>B</b> Puertos y direcciones</span><i>40</i></li>
+          <li><span><b>C</b> Chuleta de comandos</span><i>41</i></li>
+          <li><span><b>D</b> Ficha de tu instalación</span><i>42</i></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="banda tono" aria-labelledby="t-suma">
+  <div class="envoltura">
+    <h2 id="t-suma"><span class="num">03</span>Lo que la guía no tiene espacio para contar</h2>
+    <ol class="suma">
+      <li><div><h3>Conceptos antes que comandos</h3><p>Los siete capítulos de la Parte I explican red, DNS, Docker, firewall, Cloudflare y WireGuard antes de que toques el teclado.</p></div></li>
+      <li><div><h3>Cada línea, explicada</h3><p>En las siete fases, cada bloque de código va seguido de lo que hace cada línea y por qué está ahí.</p></div></li>
+      <li><div><h3>Un método de diagnóstico en cuatro preguntas</h3><p>¿Está en marcha? ¿Escucha donde debe? ¿Lo corta el firewall? ¿Resuelve el nombre? Se comprueban en ese orden, con el comando de cada una.</p></div></li>
+      <li><div><h3>Mantenimiento con calendario</h3><p>Qué revisar cada semana, cada mes, cada trimestre y cada año, más una lista de seguridad y qué hacer si sospechas que alguien entró.</p></div></li>
+      <li><div><h3>Chuleta y ficha para imprimir</h3><p>Una hoja con los comandos de uso diario y otra para anotar los datos de tu instalación y tenerlos a mano.</p></div></li>
+      <li class="aviso" role="note"><p><strong>Ojo:</strong> la ficha del apéndice D no es para contraseñas ni tokens. Esos van en un gestor de contraseñas, no en papel.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="banda oscura" aria-labelledby="t-final">
+  <div class="envoltura">
+    <h2 id="t-final">¿Prefieres ir directo a los comandos?</h2>
+    <p class="entradilla">La guía web es la versión para tener abierta mientras pegas.</p>
+    <div class="acciones">
+      <a class="boton" href="guia-homelab.html">Ir a la guía paso a paso</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="pie">
+  <div class="envoltura">
+    <p>Guía del homelab · Revisión 6, diciembre de 2026 · Dominio público (<a href="https://github.com/AlessioGonzalez/guia-homelab/blob/main/LICENSE">CC0</a>)</p>
+    <p><a href="./">Inicio</a> · <a href="guia-homelab.html">Guía paso a paso</a> · <a href="manual.html">Manual en PDF</a> · <a href="https://github.com/AlessioGonzalez/guia-homelab/issues">Avisar de un error</a></p>
+    <p class="otro">El PDF se genera desde <code>pdf/fuente.html</code> con <code>scripts/generar_pdf.py</code>; instrucciones en el <a href="https://github.com/AlessioGonzalez/guia-homelab#readme">README</a>.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var v=document.getElementById('visor'); if(!v) return;
+  v.classList.remove('sin-js');
+  var img=document.getElementById('visor-img'),
+      num=document.getElementById('visor-num'),
+      tit=document.getElementById('visor-tit'),
+      desc=document.getElementById('visor-desc'),
+      ant=document.getElementById('ant'), sig=document.getElementById('sig'),
+      links=[].slice.call(document.querySelectorAll('#tira a')),
+      i=1,
+      anima=window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  function pinta(a){
+    img.src=a.getAttribute('href'); img.alt=a.dataset.alt;
+    num.textContent='p. '+a.dataset.p+' de 43'; tit.textContent=a.dataset.t; desc.textContent=a.dataset.d;
+    links.forEach(function(l){ if(l===a) l.setAttribute('aria-current','true'); else l.removeAttribute('aria-current'); });
+    ant.disabled=i===0; sig.disabled=i===links.length-1;
+    var li=a.parentNode, t=li.parentNode;
+    if(t.scrollWidth>t.clientWidth) t.scrollTo({left:li.offsetLeft-t.offsetLeft-8,behavior:anima?'smooth':'auto'});
+  }
+  function ir(n){
+    if(n<0||n>=links.length||n===i) return;
+    i=n; var a=links[n];
+    if(!anima){ pinta(a); return; }
+    img.classList.add('sale');
+    setTimeout(function(){
+      pinta(a);
+      var fin=function(){ img.classList.remove('sale'); };
+      if(img.complete) requestAnimationFrame(fin); else { img.onload=fin; img.onerror=fin; }
+    },160);
+  }
+  links.forEach(function(a,n){ a.addEventListener('click',function(e){ e.preventDefault(); ir(n); }); });
+  ant.addEventListener('click',function(){ ir(i-1); });
+  sig.addEventListener('click',function(){ ir(i+1); });
+  v.addEventListener('keydown',function(e){
+    if(e.key==='ArrowLeft'){ e.preventDefault(); ir(i-1); }
+    else if(e.key==='ArrowRight'){ e.preventDefault(); ir(i+1); }
+  });
+  pinta(links[i]);
+})();
+</script>
+</body>
+</html>

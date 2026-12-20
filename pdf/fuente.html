@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Guía del homelab · Manual completo</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* Fuente del manual en PDF. Se genera con: python3 scripts/generar_pdf.py
+   Mismo sistema que la guía web: plano de obra. Portada en azul de plano; interior en papel
+   claro con tinta azul, para que se lea bien en pantalla y se pueda imprimir sin gastar tinta. */
+:root{--blue:#0f3a66;--deep:#0a2c50;--ink:#10233d;--mute:#4a5d78;--rule:#c6d3e4;--soft:#eef3f9;--red:#b3361f;--paper:#fff}
+@page{size:A4;margin:18mm 17mm 20mm}
+@page portada{margin:0}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;color:var(--ink);font:10.2pt/1.55 "IBM Plex Sans",system-ui,sans-serif;background:var(--paper)}
+h1,h2,h3,h4{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;line-height:1.08;color:var(--blue);margin:0;break-after:avoid}
+h1{font-size:30pt;margin:6mm 0 4mm}
+h2{font-size:17pt;margin:7mm 0 2.5mm}
+h3{font-size:13pt;margin:5mm 0 1.5mm}
+p{margin:0 0 2.6mm;orphans:3;widows:3}
+ul,ol{margin:0 0 3mm;padding-left:6mm}
+li{margin:0 0 1.2mm}
+a{color:var(--blue)}
+code{font:8.9pt "JetBrains Mono",ui-monospace,monospace;background:var(--soft);padding:0 1.2mm;border-radius:1px;overflow-wrap:anywhere}
+pre{font:8.4pt/1.5 "JetBrains Mono",ui-monospace,monospace;background:var(--soft);border-left:2.4pt solid var(--blue);padding:3mm 4mm;margin:2mm 0 3.6mm;white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}
+pre code{background:none;padding:0;font-size:inherit}
+pre .c{color:var(--mute)}
+table{border-collapse:collapse;width:100%;margin:2mm 0 4mm;font-size:9pt;break-inside:auto}
+tr{break-inside:avoid}
+th,td{text-align:left;vertical-align:top;padding:1.8mm 2.4mm;border-bottom:.6pt solid var(--rule)}
+th{color:var(--mute);font-weight:600;border-bottom:1pt solid var(--blue)}
+.mk{font-size:1px;color:var(--paper);line-height:0}
+/* Cajas */
+.nota,.aviso,.check,.porque{padding:3mm 4mm;margin:3mm 0 4mm;break-inside:avoid}
+.porque{border-left:1.4pt dashed var(--blue);padding-left:4mm;font-style:italic;color:var(--ink)}
+.nota{background:var(--soft)}
+.aviso{background:#fbeeea;border-left:2.4pt solid var(--red)}
+.aviso b:first-child{color:var(--red)}
+.check{border:1pt dashed var(--blue)}
+.check b:first-child{color:var(--blue)}
+.lineas{font-size:9pt;margin-top:-1mm}
+.lineas li{margin-bottom:.8mm}
+/* Portada */
+.portada{page:portada;height:297mm;width:210mm;background-color:var(--blue);color:#eef4ff;position:relative;overflow:hidden;
+  background-image:linear-gradient(rgba(230,239,253,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(230,239,253,.13) 1px,transparent 1px),linear-gradient(rgba(230,239,253,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(230,239,253,.06) 1px,transparent 1px);
+  background-size:25mm 25mm,25mm 25mm,5mm 5mm,5mm 5mm;padding:26mm 20mm 0}
+.portada .regla{position:absolute;inset:0 0 auto;height:4mm;background:repeating-linear-gradient(90deg,rgba(230,239,253,.5) 0 .4mm,transparent .4mm 5mm)}
+.portada .tag{font:600 12pt "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#ff8f7a}
+.portada h1{color:#eef4ff;font-size:46pt;margin:4mm 0 6mm;max-width:160mm}
+.portada .sub{font-size:13pt;line-height:1.5;max-width:150mm;color:#dbe7f7}
+.portada svg{display:block;width:170mm;margin:12mm 0 0}
+.portada svg text{font:9pt "IBM Plex Sans",sans-serif;fill:#eef4ff}
+.portada svg .h{font:600 11.5pt "Barlow Condensed",sans-serif}
+.portada svg .s{fill:#b7cbe4;font-size:8pt}
+.cajetin{position:absolute;right:20mm;bottom:18mm;border:1.2pt solid #e6effd;display:grid;grid-template-columns:auto 1fr;font-size:9pt;min-width:86mm}
+.cajetin dt,.cajetin dd{margin:0;padding:1.8mm 3mm;border-bottom:.6pt solid rgba(230,239,253,.3)}
+.cajetin dt{color:#b7cbe4;border-right:.6pt solid rgba(230,239,253,.3)}
+.cajetin dd{font:600 11pt "Barlow Condensed",sans-serif}
+.cajetin dt:last-of-type,.cajetin dd:last-of-type{border-bottom:0}
+/* Capítulos */
+.cap{break-before:page}
+.parte{break-before:page;height:240mm;display:flex;flex-direction:column;justify-content:center}
+.parte .num{font:600 13pt "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.parte h1{font-size:44pt;margin:2mm 0 5mm}
+.parte p{font-size:12pt;max-width:140mm;color:var(--mute)}
+.globo{display:inline-grid;place-items:center;width:15mm;height:15mm;border:1.2pt solid var(--blue);border-radius:50%;font:600 20pt/1 "Barlow Condensed",sans-serif;color:var(--blue);margin-bottom:2mm}
+.meta{color:var(--mute);font-size:9.5pt;margin-top:-2mm;margin-bottom:4mm}
+/* Índice */
+.indice ol{list-style:none;padding:0;margin:0}
+.indice li{display:flex;gap:2mm;align-items:baseline;margin:0;padding:.9mm 0;border-bottom:.5pt dotted var(--rule);font-size:9.6pt}
+.indice li.p{font:600 11pt "Barlow Condensed",sans-serif;color:var(--red);letter-spacing:.06em;text-transform:uppercase;border-bottom:0;padding-top:3.5mm}
+.indice a{text-decoration:none;color:var(--ink);flex:1}
+.indice .pg{font-variant-numeric:tabular-nums;color:var(--mute)}
+/* Plano dentro del manual */
+.plano{border:1pt solid var(--blue);background-color:#f7f9fc;background-image:linear-gradient(#e4ebf4 1px,transparent 1px),linear-gradient(90deg,#e4ebf4 1px,transparent 1px);background-size:5mm 5mm;margin:3mm 0 2mm;break-inside:avoid}
+.plano svg{display:block;width:100%;height:auto}
+.plano text{font:8.6pt "IBM Plex Sans",sans-serif;fill:var(--ink)}
+.plano .h{font:600 11pt "Barlow Condensed",sans-serif;fill:var(--blue)}
+.plano .s{fill:var(--mute);font-size:7.8pt}
+.plano .lab{font-size:7.8pt;paint-order:stroke;stroke:#f7f9fc;stroke-width:4px}
+.pie{color:var(--mute);font-size:8.8pt;margin-bottom:4mm}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
+.ficha td{height:10mm}
+.ficha td:first-child{width:45%;color:var(--mute)}
+</style>
+</head>
+<body>
+
+<!-- ============ PORTADA ============ -->
+<section class="portada">
+  <div class="regla"></div>
+  <div class="tag">Manual completo · Revisión 6</div>
+  <h1>Tu servidor de casa, explicado de principio a fin</h1>
+  <p class="sub">DNS que bloquea anuncios en toda la casa, webs privadas con doble factor sin abrir puertos y una VPN propia. Qué es cada pieza, por qué se hace así y cada comando, línea a línea.</p>
+  <svg viewBox="0 0 640 300" aria-hidden="true">
+    <g fill="none" stroke="#e6effd" stroke-width="1.2">
+      <rect x="10" y="20" width="150" height="56"/><rect x="10" y="122" width="150" height="56"/><rect x="10" y="224" width="150" height="56" stroke="#ff8f7a" stroke-width="2"/>
+      <rect x="230" y="122" width="150" height="56"/><rect x="230" y="224" width="150" height="56" stroke="#ff8f7a" stroke-width="2"/>
+      <rect x="430" y="10" width="200" height="280"/>
+    </g>
+    <g fill="none" stroke="#b7cbe4">
+      <rect x="442" y="40" width="176" height="40"/><rect x="442" y="90" width="176" height="40"/><rect x="442" y="140" width="176" height="40"/><rect x="442" y="190" width="176" height="40" stroke="#ff8f7a" stroke-width="2"/><rect x="442" y="240" width="176" height="40"/>
+    </g>
+    <g stroke="#e6effd" stroke-width="1.2" fill="none"><path d="M160 44H442"/><path d="M160 64C300 64 300 110 442 110"/><path d="M160 150H230"/><path d="M442 160H380" stroke-dasharray="5 5"/></g>
+    <g stroke="#ff8f7a" stroke-width="2" fill="none"><path d="M160 252H230"/><path d="M380 252C410 252 410 210 442 210"/></g>
+    <text x="22" y="44" class="h">En casa</text><text x="22" y="62" class="s">móvil, tele, PC</text>
+    <text x="22" y="146" class="h">Fuera, navegador</text><text x="22" y="164" class="s">app.tudominio.com</text>
+    <text x="22" y="248" class="h">Fuera, con la VPN</text><text x="22" y="266" class="s">app WireGuard</text>
+    <text x="242" y="146" class="h">Cloudflare</text><text x="242" y="164" class="s">Access: email + MFA</text>
+    <text x="242" y="248" class="h">Router</text><text x="242" y="266" class="s">solo UDP 51820</text>
+    <text x="442" y="30" class="h">Servidor Debian</text>
+    <text x="452" y="64" class="h">AdGuard Home</text><text x="452" y="114" class="h">Caddy</text><text x="452" y="164" class="h">cloudflared</text><text x="452" y="214" class="h">WireGuard</text><text x="452" y="264" class="h">Stacks Docker</text>
+  </svg>
+  <dl class="cajetin">
+    <dt>Proyecto</dt><dd>Servidor de casa</dd>
+    <dt>Documento</dt><dd>Manual completo</dd>
+    <dt>Sistema</dt><dd>Debian 13</dd>
+    <dt>Revisión</dt><dd>6, diciembre de 2026</dd>
+    <dt>Licencia</dt><dd>CC0, dominio público</dd>
+  </dl>
+</section>
+
+<!-- ============ ÍNDICE ============ -->
+<section class="cap indice" id="indice">
+  <h1>Índice</h1>
+  <ol>
+    <li><a href="#uso">Cómo usar este manual</a><span class="pg" data-for="uso"></span></li>
+    <li class="p">Parte I · Entender las piezas</li>
+    <li><a href="#c1">1. Qué vas a montar</a><span class="pg" data-for="c1"></span></li>
+    <li><a href="#c2">2. La red de casa en diez minutos</a><span class="pg" data-for="c2"></span></li>
+    <li><a href="#c3">3. DNS: la guía telefónica de Internet</a><span class="pg" data-for="c3"></span></li>
+    <li><a href="#c4">4. Docker y Compose</a><span class="pg" data-for="c4"></span></li>
+    <li><a href="#c5">5. El firewall: UFW</a><span class="pg" data-for="c5"></span></li>
+    <li><a href="#c6">6. Cloudflare Tunnel y Access</a><span class="pg" data-for="c6"></span></li>
+    <li><a href="#c7">7. WireGuard</a><span class="pg" data-for="c7"></span></li>
+    <li class="p">Parte II · Montarlo paso a paso</li>
+    <li><a href="#antes">Antes de empezar</a><span class="pg" data-for="antes"></span></li>
+    <li><a href="#f1">Fase 1 · Base del servidor</a><span class="pg" data-for="f1"></span></li>
+    <li><a href="#f2">Fase 2 · DNS con bloqueo</a><span class="pg" data-for="f2"></span></li>
+    <li><a href="#f3">Fase 3 · Acceso desde fuera con Cloudflare</a><span class="pg" data-for="f3"></span></li>
+    <li><a href="#f4">Fase 4 · VPN con WireGuard</a><span class="pg" data-for="f4"></span></li>
+    <li><a href="#f5">Fase 5 · Un panel propio sin dar root a la web</a><span class="pg" data-for="f5"></span></li>
+    <li><a href="#f6">Fase 6 · Qué hay en tu red</a><span class="pg" data-for="f6"></span></li>
+    <li><a href="#f7">Fase 7 · Copias y mantenimiento</a><span class="pg" data-for="f7"></span></li>
+    <li class="p">Parte III · Vivir con él</li>
+    <li><a href="#c8">8. Cuando algo falla</a><span class="pg" data-for="c8"></span></li>
+    <li><a href="#c9">9. Errores reales y su arreglo</a><span class="pg" data-for="c9"></span></li>
+    <li><a href="#c10">10. Mantenimiento y seguridad</a><span class="pg" data-for="c10"></span></li>
+    <li><a href="#c11">11. Lo que esto no hace</a><span class="pg" data-for="c11"></span></li>
+    <li class="p">Apéndices</li>
+    <li><a href="#ap-a">A. Glosario</a><span class="pg" data-for="ap-a"></span></li>
+    <li><a href="#ap-b">B. Puertos y direcciones</a><span class="pg" data-for="ap-b"></span></li>
+    <li><a href="#ap-c">C. Chuleta de comandos</a><span class="pg" data-for="ap-c"></span></li>
+    <li><a href="#ap-d">D. Ficha de tu instalación</a><span class="pg" data-for="ap-d"></span></li>
+  </ol>
+</section>
+
+<!-- ============ USO ============ -->
+<section class="cap" id="uso">
+  <span class="mk">§uso§</span>
+  <h1>Cómo usar este manual</h1>
+  <p>Este manual cuenta lo mismo que la <a href="https://alessiogonzalez.github.io/guia-homelab/guia-homelab.html">guía web</a>, pero con todo explicado. La guía es para tenerla abierta mientras pegas comandos; el manual es para entender qué haces antes de hacerlo y para volver a él cuando algo falla.</p>
+  <h2>Cómo está organizado</h2>
+  <ul>
+    <li><b>Parte I</b> explica cada pieza sin comandos: la red de casa, el DNS, Docker, el firewall, Cloudflare y WireGuard. Si ya conoces una, sáltala.</li>
+    <li><b>Parte II</b> es el montaje, en siete fases. Cada fase dice por qué se hace, da los comandos, explica sus líneas y termina con una comprobación.</li>
+    <li><b>Parte III</b> es para después: cómo diagnosticar, los errores que nos pasaron, el mantenimiento y los límites.</li>
+    <li><b>Apéndices</b>: glosario, puertos, chuleta de comandos y una ficha para apuntar tu instalación.</li>
+  </ul>
+  <h2>Convenciones</h2>
+  <table>
+    <thead><tr><th>Lo que ves</th><th>Qué significa</th></tr></thead>
+    <tbody>
+      <tr><td><code>sudo</code> delante</td><td>El comando necesita permisos de administrador. Te pedirá tu contraseña la primera vez.</td></tr>
+      <tr><td>Líneas que empiezan por <code>#</code></td><td>Comentarios. No se ejecutan: dicen dónde va el comando, por ejemplo «desde tu PC».</td></tr>
+      <tr><td><code>$SERVIDOR_IP</code>, <code>$RED_CASA</code></td><td>Variables de la terminal. Las defines una vez por terminal (página «Antes de empezar») y los comandos las usan.</td></tr>
+      <tr><td><code>tudominio.com</code>, <code>wlp1s0</code>, <code>usuario</code></td><td>Valores de ejemplo. Cámbialos por tu dominio, tu interfaz de red y tu usuario.</td></tr>
+      <tr><td><code>&lt;&lt;EOF … EOF</code></td><td>Un bloque de texto que se escribe en un archivo. Pega el bloque entero, de la primera a la última línea.</td></tr>
+    </tbody>
+  </table>
+  <div class="porque">Las cajas con borde discontinuo a la izquierda explican <b>por qué</b> se hace algo. Saltártelas no rompe nada, pero son lo que te permite arreglarlo tú cuando falle.</div>
+  <div class="check"><b>Comprueba:</b> al final de cada fase hay una caja como esta. No pases a la siguiente fase hasta que la comprobación salga bien.</div>
+  <div class="aviso"><b>Atención:</b> las cajas rojas marcan lo que puede dejarte sin acceso o abrir un agujero. Léelas antes de pegar el comando.</div>
+  <h2>La regla de oro</h2>
+  <p>Cada cambio en el router, el firewall o el DNS, <b>de uno en uno y comprobado antes del siguiente</b>. Si cambias tres cosas y algo deja de funcionar, no sabrás cuál fue. Si cambias una, sabes qué deshacer.</p>
+  <h2>Cuánto se tarda</h2>
+  <p>Unas cinco horas en total, repartidas como quieras. Cada fase deja el servidor en un estado que funciona, así que puedes parar al final de cualquiera.</p>
+</section>
+
+<!-- ============ PARTE I ============ -->
+<section class="parte"><span class="num">Parte I</span><h1>Entender las piezas</h1><p>Siete capítulos cortos, sin comandos. Al terminarlos sabrás qué hace cada pieza y por qué la instalación es como es.</p></section>
+
+<section class="cap" id="c1">
+  <span class="mk">§c1§</span>
+  <h1>1. Qué vas a montar</h1>
+  <p>Un ordenador viejo con Debian, encendido siempre, que hace cuatro trabajos para toda la casa:</p>
+  <ol>
+    <li><b>Filtra la publicidad y los rastreadores</b> de todos los aparatos: móviles, teles, ordenadores, enchufes inteligentes. No hay que instalar nada en ellos; basta con decirles que pregunten al servidor (capítulo 3).</li>
+    <li><b>Publica tus servicios en Internet</b>, como un gestor de contraseñas o tus fotos, detrás de un login con doble factor y sin abrir puertos web en el router (capítulo 6).</li>
+    <li><b>Te deja entrar en casa desde fuera</b> con una VPN, como si estuvieras en el sofá: SSH, la impresora, el filtro de anuncios en el móvil (capítulo 7).</li>
+    <li><b>Hace copias</b> de todo lo anterior a un disco aparte, cada noche (fase 7).</li>
+  </ol>
+  <h2>Los tres caminos de entrada</h2>
+  <div class="plano">
+    <svg viewBox="0 0 980 430" role="img" aria-label="Tres vías de entrada al servidor">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0f3a66"/></marker><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3361f"/></marker></defs>
+      <g fill="#fff" stroke="#0f3a66" stroke-width="1.2">
+        <rect x="20" y="40" width="200" height="74"/><rect x="20" y="178" width="200" height="74"/><rect x="20" y="316" width="200" height="74" stroke="#b3361f" stroke-width="2"/>
+        <rect x="330" y="170" width="200" height="74"/><rect x="330" y="316" width="200" height="74" stroke="#b3361f" stroke-width="2"/>
+        <rect x="630" y="16" width="330" height="398" fill="none"/>
+      </g>
+      <g fill="#fff" stroke="#4a5d78"><rect x="648" y="56" width="294" height="54"/><rect x="648" y="122" width="294" height="54"/><rect x="648" y="188" width="294" height="54"/><rect x="648" y="254" width="294" height="54" stroke="#b3361f" stroke-width="2"/><rect x="648" y="340" width="294" height="54"/></g>
+      <text x="36" y="70" class="h">En casa</text><text x="36" y="92" class="s">móvil, tele, PC</text>
+      <text x="36" y="208" class="h">Fuera, en el navegador</text><text x="36" y="230" class="s">app.tudominio.com</text>
+      <text x="36" y="346" class="h">Fuera, con la VPN</text><text x="36" y="368" class="s">app WireGuard</text>
+      <text x="346" y="200" class="h">Cloudflare</text><text x="346" y="222" class="s">Access: email + MFA</text>
+      <text x="346" y="346" class="h">Router de casa</text><text x="346" y="368" class="s">solo UDP 51820 abierto</text>
+      <text x="648" y="42" class="h">Servidor Debian</text>
+      <text x="664" y="80" class="h">AdGuard Home</text><text x="664" y="99" class="s">DNS :53, bloqueo de anuncios</text>
+      <text x="664" y="146" class="h">Caddy</text><text x="664" y="165" class="s">HTTPS :443, panel y webs</text>
+      <text x="664" y="212" class="h">cloudflared</text><text x="664" y="231" class="s">túnel hacia Cloudflare</text>
+      <text x="664" y="278" class="h">WireGuard wg0</text><text x="664" y="297" class="s">10.8.0.1, red de la VPN</text>
+      <text x="664" y="364" class="h">Stacks Docker</text><text x="664" y="383" class="s">/opt/stacks, con límite de RAM</text>
+      <g stroke="#0f3a66" stroke-width="1.4" fill="none"><path d="M220 66H648" marker-end="url(#ar)"/><path d="M220 96C440 96 440 149 648 149" marker-end="url(#ar)"/><path d="M220 215H330" marker-end="url(#ar)"/><path d="M795 188V176" marker-end="url(#ar)"/><path d="M648 215H530" stroke-dasharray="6 6" marker-end="url(#ar)"/></g>
+      <g stroke="#b3361f" stroke-width="2" fill="none"><path d="M220 353H330" marker-end="url(#arr)"/><path d="M530 353C590 353 590 281 648 281" marker-end="url(#arr)"/></g>
+      <text x="420" y="58" class="lab" text-anchor="middle">DNS</text><text x="420" y="110" class="lab" text-anchor="middle">HTTPS en la red local</text><text x="275" y="205" class="lab" text-anchor="middle">HTTPS</text><text x="589" y="205" class="lab" text-anchor="middle">sale del servidor</text><text x="275" y="343" class="lab" text-anchor="middle">UDP 51820</text><text x="589" y="334" class="lab" text-anchor="middle">reenvío</text>
+    </svg>
+  </div>
+  <p class="pie">Tres caminos, un solo puerto abierto. La línea discontinua es el túnel: lo abre el servidor hacia fuera. Lo rojo es lo único que entra desde Internet.</p>
+  <ul>
+    <li><b>En casa:</b> los aparatos hablan directamente con el servidor. Le preguntan el DNS y abren su panel por HTTPS.</li>
+    <li><b>Fuera, en el navegador:</b> abres <code>app.tudominio.com</code>. Llegas a Cloudflare, que te pide un código por email y el segundo factor. Si los pasas, Cloudflare te manda por el túnel que el servidor mantiene abierto hacia él.</li>
+    <li><b>Fuera, con la VPN:</b> la app WireGuard del móvil llama al router por el puerto UDP 51820, el router la pasa al servidor y tu móvil queda dentro de la red de casa.</li>
+  </ul>
+  <h2>Qué necesitas</h2>
+  <table>
+    <thead><tr><th>Qué</th><th>Mínimo</th><th>Por qué</th></tr></thead>
+    <tbody>
+      <tr><td>Ordenador</td><td>64 bits, 4 GB de RAM, SSD</td><td>Todo junto gasta menos de 2 GB. El SSD importa más que el procesador: los discos mecánicos hacen lento todo lo demás.</td></tr>
+      <tr><td>Sistema</td><td>Debian 13</td><td>Estable, ligero y con actualizaciones de seguridad durante años.</td></tr>
+      <tr><td>Red</td><td>Cable o Wi-Fi estable, IP reservada</td><td>Los aparatos de casa apuntarán a esa IP: si cambia, la casa se queda sin DNS.</td></tr>
+      <tr><td>IP pública real</td><td>Sin CG-NAT</td><td>Solo para la VPN. Sin ella, todo lo demás funciona igual (capítulo 11).</td></tr>
+      <tr><td>Dominio</td><td>Uno propio, con DNS en Cloudflare</td><td>Cuesta unos 10 € al año. Cloudflare es gratis para este uso.</td></tr>
+    </tbody>
+  </table>
+  <div class="nota">Esta instalación se probó en un portátil con un Ryzen 3 y 5,6 GiB de RAM, funcionando con la tapa cerrada. Un portátil viejo tiene ventajas: gasta poco y su batería es un pequeño SAI que aguanta los cortes de luz.</div>
+</section>
+
+<section class="cap" id="c2">
+  <span class="mk">§c2§</span>
+  <h1>2. La red de casa en diez minutos</h1>
+  <h2>Direcciones IP: privadas y pública</h2>
+  <p>Cada aparato conectado tiene una <b>dirección IP</b>, cuatro números del 0 al 255 como <code>192.168.1.50</code>. En casa hay dos tipos:</p>
+  <ul>
+    <li><b>IP privadas.</b> Las que el router reparte dentro de casa. Empiezan casi siempre por <code>192.168.</code> o <code>10.</code> No sirven fuera: miles de casas usan las mismas.</li>
+    <li><b>IP pública.</b> Una sola para toda la casa, la que el operador da al router. Es la que ve Internet cuando cualquier aparato de casa navega.</li>
+  </ul>
+  <p>La <b>red de casa</b> se escribe como <code>192.168.1.0/24</code>: el <code>/24</code> quiere decir «todas las IP que empiezan por <code>192.168.1.</code>», de la .1 a la .254. En la guía es <code>$RED_CASA</code>.</p>
+  <h2>El router y el DHCP</h2>
+  <p>Cuando un aparato se conecta, pide al router una IP con el protocolo <b>DHCP</b>. El router se la presta durante un tiempo y le dice también qué puerta de enlace usar (el propio router) y a quién preguntar el DNS.</p>
+  <p>Para el servidor no queremos una IP prestada que pueda cambiar. Por eso se hace una <b>reserva DHCP</b>: le dices al router «a este aparato (identificado por su MAC) dale siempre la misma IP».</p>
+  <h2>Puertos, TCP y UDP</h2>
+  <p>Una IP identifica un aparato; un <b>puerto</b> identifica un servicio dentro de él. El DNS usa el puerto 53, SSH el 22, HTTPS el 443 y nuestra VPN el 51820. Hay dos formas de enviar datos: <b>TCP</b>, que confirma cada paquete (webs, SSH), y <b>UDP</b>, que no espera confirmación y es más rápido (DNS, WireGuard).</p>
+  <h2>NAT y redirección de puertos</h2>
+  <p>Como toda la casa sale con una sola IP pública, el router lleva la cuenta de qué conversación es de quién: eso es el <b>NAT</b>. Las respuestas que vuelven de Internet saben a qué aparato ir porque alguien de casa empezó la conversación.</p>
+  <p>Una conexión que <b>empieza fuera</b> no tiene dueño: el router la tira. Para recibirla hay que crear una <b>redirección de puertos</b>: «lo que llegue al UDP 51820, mándalo a la IP del servidor». En esta instalación es la única redirección que se crea.</p>
+  <div class="porque">Por eso el túnel de Cloudflare no necesita abrir nada: lo empieza el servidor, hacia fuera, igual que cuando navegas. Las visitas vuelven por esa misma conversación.</div>
+  <h2>CG-NAT</h2>
+  <p>Algunos operadores no dan una IP pública a cada casa: comparten una entre muchos clientes con un segundo NAT en su red. Se llama <b>CG-NAT</b>. Con él, una redirección de puertos en tu router no sirve, porque la conexión muere antes, en el operador. Se detecta comparando la IP WAN que muestra el router con la que ve Internet (<code>curl -4 ifconfig.me</code>): si no coinciden, hay CG-NAT.</p>
+</section>
+
+<section class="cap" id="c3">
+  <span class="mk">§c3§</span>
+  <h1>3. DNS: la guía telefónica de Internet</h1>
+  <p>Los aparatos no saben ir a <code>google.com</code>: necesitan una IP. Antes de cada conexión preguntan a un servidor <b>DNS</b> «¿qué IP tiene este nombre?». Una página de noticias puede generar cien preguntas: el texto, las fotos, y decenas de dominios de publicidad y medición.</p>
+  <h2>Cómo bloquea anuncios un DNS</h2>
+  <p>AdGuard Home es un servidor DNS con listas de dominios de publicidad y rastreo. Cuando un aparato pregunta por uno de ellos, contesta <code>0.0.0.0</code>, una dirección que no lleva a ninguna parte. El anuncio no se descarga y la página carga más rápido. Para el resto de nombres, AdGuard pregunta a un DNS público y devuelve la respuesta.</p>
+  <p>Funciona en <b>todos los aparatos a la vez</b>, incluidas teles y enchufes donde no se puede instalar un bloqueador. Su límite: si el anuncio viene del mismo dominio que el contenido (YouTube), bloquearlo rompería el contenido.</p>
+  <h2>Subida cifrada: DoH</h2>
+  <p>Las preguntas que AdGuard hace hacia Internet viajan, por defecto, sin cifrar por el puerto 53. Algunos routers de operadora las interceptan y contestan ellos. Con <b>DNS sobre HTTPS (DoH)</b>, esas preguntas van cifradas dentro de HTTPS, al puerto 443, como una web más: nadie por el camino puede leerlas ni cambiarlas.</p>
+  <h2>Por qué sin DNS secundario</h2>
+  <p>Los aparatos permiten poner dos DNS. Si pones el servidor y uno público como «por si acaso», el aparato usará el que le conteste antes, y muchas veces será el público, que no filtra. Pon <b>solo</b> la IP del servidor. Si el servidor cae, apunta la IP del router para ponerla a mano mientras lo arreglas.</p>
+  <h2>DNS inverso</h2>
+  <p>La pregunta contraria, «¿qué nombre tiene esta IP?», se llama DNS inverso. El router conoce el nombre que cada aparato le dio por DHCP («iPhone-de-Ana»). Si AdGuard pregunta al router las IP privadas, el registro de consultas muestra nombres en vez de números.</p>
+</section>
+
+<section class="cap" id="c4">
+  <span class="mk">§c4§</span>
+  <h1>4. Docker y Compose</h1>
+  <h2>Imagen y contenedor</h2>
+  <p>Una <b>imagen</b> es un programa empaquetado con todo lo que necesita: AdGuard Home con sus bibliotecas, por ejemplo. Un <b>contenedor</b> es esa imagen en marcha, aislada del resto del sistema. Si un servicio se estropea o lo quieres quitar, borras su contenedor y el sistema queda como estaba.</p>
+  <h2>Versiones fijas</h2>
+  <p>Las imágenes tienen etiquetas de versión: <code>adguard/adguardhome:v0.107.79</code>. La etiqueta <code>latest</code> significa «la última», y cambia sin avisar: un día reinicias y tienes otra versión, quizá con cambios incompatibles. En esta instalación <b>todas las imágenes llevan versión fija</b>. Actualizar es una decisión tuya, con copia hecha (fase 7).</p>
+  <h2>compose.yaml: un archivo por servicio</h2>
+  <p>En vez de recordar comandos largos, cada servicio se describe en un archivo <code>compose.yaml</code> dentro de su carpeta: <code>/opt/stacks/adguard/compose.yaml</code>. Ese archivo es la <b>única fuente de verdad</b>: lo que dice es lo que hay. <code>docker compose up -d</code> lo pone en marcha y <code>docker compose down</code> lo para.</p>
+  <h2>Volúmenes: dónde viven los datos</h2>
+  <p>Lo que pasa dentro de un contenedor se pierde al borrarlo. Para guardar datos se monta una carpeta del servidor dentro del contenedor: <code>./conf:/opt/adguardhome/conf</code> quiere decir «la carpeta <code>conf</code> de aquí aparece dentro del contenedor en esa ruta». Por eso basta con copiar <code>/opt/stacks</code> para tener copia de todo.</p>
+  <h2>Puertos publicados, y una trampa</h2>
+  <p>Un contenedor no es accesible desde fuera hasta que <b>publicas</b> un puerto: <code>"127.0.0.1:3000:3000"</code> quiere decir «el puerto 3000 de esta IP del servidor lleva al 3000 del contenedor».</p>
+  <div class="aviso"><b>Docker se salta el firewall.</b> Para publicar puertos, Docker escribe sus propias reglas de red, que van antes que las de UFW. Un puerto publicado como <code>"8080:80"</code> (sin IP) queda abierto a toda la red aunque UFW diga que está cerrado. Por eso la guía publica siempre con IP: <code>127.0.0.1</code> si solo lo usa el servidor, <code>172.17.0.1</code> si lo usa el túnel.</div>
+  <h2>mem_limit</h2>
+  <p>Con poca RAM, un contenedor que se descontrola puede gastarla toda y hacer que el sistema mate procesos al azar. <code>mem_limit: 256m</code> pone un techo: si ese contenedor lo supera, cae solo él.</p>
+  <h2>El grupo docker</h2>
+  <p>Para usar Docker sin <code>sudo</code> se añade tu usuario al grupo <code>docker</code>. Ese grupo puede crear contenedores que montan cualquier carpeta del sistema, así que <b>equivale a ser root</b>. No añadas a nadie más.</p>
+</section>
+
+<section class="cap" id="c5">
+  <span class="mk">§c5§</span>
+  <h1>5. El firewall: UFW</h1>
+  <p>UFW («firewall sencillo») es una forma cómoda de escribir las reglas del firewall de Linux. La política de esta instalación es: <b>todo lo que entra está prohibido, salvo lo que tiene motivo</b>; todo lo que sale está permitido.</p>
+  <h2>Entrar y atravesar</h2>
+  <p>El firewall separa dos casos que conviene tener claros, porque explican dos de los errores más comunes:</p>
+  <ul>
+    <li><b>Tráfico para el servidor</b> (cadena <i>INPUT</i>). Por ejemplo, tu PC conectando por SSH. Se permite con <code>ufw allow</code>.</li>
+    <li><b>Tráfico que atraviesa el servidor</b> hacia otro aparato (cadena <i>FORWARD</i>). Por ejemplo, el móvil con la VPN abriendo la impresora de casa. Se permite con <code>ufw route allow</code>.</li>
+  </ul>
+  <p>Con la VPN, el móvil usa los dos: para llegar a la impresora atraviesa el servidor (route); para abrir el panel o entrar por SSH en el propio servidor, entra (allow). Si solo pones una de las dos reglas, la mitad de las cosas funciona y la otra mitad se queda cargando.</p>
+  <h2>Reglas por origen y por interfaz</h2>
+  <p>Una regla puede limitar desde dónde se permite: <code>from $RED_CASA</code> (solo desde casa) o <code>in on wg0</code> (solo lo que llega por la VPN). La VPN llega con IP <code>10.8.0.x</code>, que no está en la red de casa: por eso la regla de SSH para casa no sirve para la VPN y hay que añadir otra.</p>
+  <h2>Lo que UFW no protege</h2>
+  <ul>
+    <li>Los puertos que publica Docker (capítulo 4).</li>
+    <li>Los demás aparatos de casa: UFW protege el servidor, no la red. Eso es trabajo del router.</li>
+  </ul>
+</section>
+
+<section class="cap" id="c6">
+  <span class="mk">§c6§</span>
+  <h1>6. Cloudflare Tunnel y Access</h1>
+  <h2>El túnel</h2>
+  <p><code>cloudflared</code> es un programa pequeño que corre en el servidor y abre conexiones <b>salientes</b> hacia Cloudflare, cifradas. Cuando alguien visita <code>app.tudominio.com</code>, Cloudflare le atiende y pasa la petición por esas conexiones hasta el servidor. Como el servidor empezó la conversación, el router no tiene que abrir nada (capítulo 2).</p>
+  <p>Tu IP de casa tampoco aparece: el DNS de <code>app.tudominio.com</code> apunta a Cloudflare, no a ti.</p>
+  <h2>El token</h2>
+  <p>El túnel se identifica con un <b>token</b>, una clave larga. Quien lo tenga puede conectar su propio servidor a tu túnel y recibir tus visitas. Por eso se guarda en un archivo <code>.env</code> con permisos 600 (solo root lo lee), nunca en el <code>compose.yaml</code> ni en el historial de la terminal.</p>
+  <h2>Access: el portero</h2>
+  <p>El túnel solo transporta. <b>Access</b> (parte de Cloudflare Zero Trust) decide quién pasa. Para cada web creas una «aplicación» con una política: «permitir solo a este email». Al entrar, Access manda un <b>código de un solo uso</b> a tu correo; sin él, la petición no llega nunca a tu servidor.</p>
+  <h2>El segundo factor (MFA)</h2>
+  <p>Encima del código por email se puede exigir un segundo factor: una app de códigos (TOTP) o una llave de seguridad. Así, aunque alguien entre en tu correo, no pasa.</p>
+  <div class="aviso"><b>El orden importa.</b> Si exiges MFA antes de haber registrado tu método, Access no tiene cómo verificarte y te deja fuera con «contacte con el administrador». Primero registras el método; después lo exiges.</div>
+  <h2>Cuándo no sirve el túnel</h2>
+  <p>El túnel gratuito es para webs (HTTP y HTTPS). Para SSH, la impresora o el DNS de casa cuando estás fuera hace falta la VPN.</p>
+</section>
+
+<section class="cap" id="c7">
+  <span class="mk">§c7§</span>
+  <h1>7. WireGuard</h1>
+  <p>WireGuard es una VPN moderna, integrada en el núcleo de Linux. Es rápida, gasta casi nada de RAM y su configuración cabe en una pantalla.</p>
+  <h2>Claves pública y privada</h2>
+  <p>Cada extremo (el servidor, tu móvil, tu portátil) tiene un par de claves. La <b>privada</b> no sale nunca del aparato; la <b>pública</b> se comparte. El servidor tiene la lista de claves públicas que acepta (los <b>peers</b>); el móvil tiene la clave pública del servidor. Si pierdes el móvil, borras su clave pública del servidor y deja de entrar.</p>
+  <h2>La red de la VPN</h2>
+  <p>La VPN crea una red propia, <code>10.8.0.0/24</code>, con una interfaz nueva en el servidor llamada <code>wg0</code>. El servidor es <code>10.8.0.1</code>, el primer móvil <code>10.8.0.2</code>, y así.</p>
+  <h2>AllowedIPs y túnel dividido</h2>
+  <p>En el móvil, <code>AllowedIPs</code> dice qué tráfico va por la VPN. Con <code>$RED_CASA, 10.8.0.0/24</code> solo va por ella lo que es de casa; el resto de Internet sale directo por los datos móviles. Se llama <b>túnel dividido</b>: no gastas la subida de casa en ver vídeos.</p>
+  <h2>MASQUERADE: por qué el router sabe contestar</h2>
+  <p>Cuando el móvil (<code>10.8.0.2</code>) abre la impresora, la impresora contestaría a <code>10.8.0.2</code> y se lo mandaría al router, que no conoce esa red. Con <code>MASQUERADE</code>, el servidor cambia el remitente por su propia IP antes de reenviar: la impresora contesta al servidor y él se lo devuelve al móvil.</p>
+  <h2>Endpoint, DDNS y keepalive</h2>
+  <ul>
+    <li><b>Endpoint</b>: a dónde llama el móvil, <code>vpn.tudominio.com:51820</code>. Ese nombre debe apuntar a tu IP pública, sin el proxy de Cloudflare (que no transporta UDP).</li>
+    <li><b>DDNS</b>: tu IP pública puede cambiar. Un pequeño contenedor actualiza el registro <code>vpn</code> cada pocos minutos.</li>
+    <li><b>PersistentKeepalive = 25</b>: el móvil envía un paquete cada 25 segundos para que los NAT del camino no olviden la conexión.</li>
+  </ul>
+</section>
+
+<!-- ============ PARTE II ============ -->
+<section class="parte"><span class="num">Parte II</span><h1>Montarlo paso a paso</h1><p>Siete fases. Cada una termina en un estado que funciona y con una comprobación. Haz las fases en orden: cada una cuenta con la anterior.</p></section>
+
+<section class="cap" id="antes">
+  <span class="mk">§antes§</span>
+  <h1>Antes de empezar</h1>
+  <h2>Comprueba estas cinco cosas</h2>
+  <table>
+    <thead><tr><th>Qué</th><th>Cómo comprobarlo</th></tr></thead>
+    <tbody>
+      <tr><td>Equipo de 64 bits, 4 GB, SSD</td><td>Si es un portátil y quieres usarlo cerrado, pon <code>HandleLidSwitch=ignore</code> en <code>/etc/systemd/logind.conf</code> y reinicia.</td></tr>
+      <tr><td>Debian 13</td><td><code>cat /etc/debian_version</code> muestra <code>13.x</code>.</td></tr>
+      <tr><td>IP reservada</td><td>En el router, apartado DHCP o «dispositivos», reserva la IP actual del servidor. Si el router no lo permite, configura IP estática en Debian.</td></tr>
+      <tr><td>IP pública real</td><td>La IP WAN del router coincide con <code>curl -4 ifconfig.me</code>. Si no, hay CG-NAT (capítulo 11).</td></tr>
+      <tr><td>Dominio en Cloudflare</td><td>Panel de Cloudflare, tu dominio, estado «Active».</td></tr>
+    </tbody>
+  </table>
+  <h2>Averigua tus datos</h2>
+  <pre>ip -br -4 addr
+ip route</pre>
+  <ul class="lineas">
+    <li>La primera muestra cada interfaz con su IP. La que tiene una IP de casa (<code>192.168.x.x</code>) es la tuya: su nombre (<code>wlp1s0</code> para Wi-Fi, <code>enp2s0</code> para cable) es tu <b>interfaz</b>, y su IP sin el <code>/24</code> es la <b>IP del servidor</b>.</li>
+    <li>La segunda muestra las rutas. La línea que acaba en <code>.0/24</code> es tu <b>red de casa</b>.</li>
+  </ul>
+  <p>Apúntalos en la ficha del apéndice D. Después, en cada terminal nueva, pega estas dos líneas con tus valores:</p>
+  <pre>SERVIDOR_IP=ip-de-tu-servidor
+RED_CASA=red-de-tu-casa/24</pre>
+  <div class="porque">Los valores de ejemplo no son IP válidas a propósito: si se te olvida cambiarlos, los comandos fallan en vez de hacer algo con la IP equivocada.</div>
+</section>
+
+<section class="cap" id="f1">
+  <span class="mk">§f1§</span>
+  <span class="globo">1</span>
+  <h1>Fase 1 · Base del servidor</h1>
+  <p class="meta">45 minutos · Resultado: servidor actualizado, cerrado por defecto, con SSH por clave y Docker listo.</p>
+  <div class="porque">Todo entra cerrado y solo se abre lo que tiene motivo. Cada servicio vive en su carpeta con un <code>compose.yaml</code>.</div>
+
+  <h2>1.1 Actualiza y cierra el firewall</h2>
+  <pre>sudo apt update &amp;&amp; sudo apt full-upgrade -y
+sudo apt install -y ufw
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow from $RED_CASA to any port 22 proto tcp
+sudo ufw enable</pre>
+  <ul class="lineas">
+    <li><code>apt update</code> descarga la lista de paquetes; <code>full-upgrade</code> instala todas las actualizaciones.</li>
+    <li><code>default deny incoming</code>: todo lo que entra, prohibido. <code>allow outgoing</code>: lo que sale, permitido.</li>
+    <li>La regla de SSH va <b>antes</b> de <code>enable</code>: si activas el firewall sin ella y estás conectado por SSH, te quedas fuera.</li>
+  </ul>
+
+  <h2>1.2 SSH solo con clave</h2>
+  <p>Una contraseña se puede adivinar; una clave ed25519, no. Desde tu PC (si no tienes clave, créala antes con <code>ssh-keygen -t ed25519</code>):</p>
+  <pre><span class="c"># desde tu PC:</span>
+ssh-copy-id usuario@$SERVIDOR_IP</pre>
+  <p>Comprueba que entras sin que te pida la contraseña. Solo entonces, en el servidor:</p>
+  <pre>printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin no\n' | sudo tee /etc/ssh/sshd_config.d/90-solo-claves.conf
+sudo sshd -t &amp;&amp; sudo systemctl reload ssh</pre>
+  <ul class="lineas">
+    <li>El archivo en <code>sshd_config.d</code> desactiva la contraseña y el acceso directo como root sin tocar la configuración principal.</li>
+    <li><code>sshd -t</code> comprueba que la configuración es válida; solo si lo es, <code>reload</code> la aplica.</li>
+  </ul>
+  <div class="aviso"><b>No cierres la sesión actual</b> hasta haber entrado desde otra terminal. Si algo salió mal, la sesión abierta te permite deshacerlo borrando el archivo.</div>
+
+  <h2>1.3 Actualizaciones de seguridad automáticas</h2>
+  <pre>sudo apt install -y unattended-upgrades
+sudo dpkg-reconfigure -plow unattended-upgrades</pre>
+  <p>Responde «Sí». Debian instalará cada día los parches de seguridad sin que tengas que acordarte.</p>
+
+  <h2>1.4 Docker desde el repositorio oficial</h2>
+  <pre>sudo apt install -y ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+sudo tee /etc/apt/sources.list.d/docker.sources &lt;&lt;EOF
+Types: deb
+URIs: https://download.docker.com/linux/debian
+Suites: $(. /etc/os-release &amp;&amp; echo "$VERSION_CODENAME")
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+sudo apt update
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo usermod -aG docker $USER</pre>
+  <ul class="lineas">
+    <li>Las cuatro primeras líneas descargan la clave con la que Docker firma sus paquetes, para que apt pueda comprobar que no han sido manipulados.</li>
+    <li>El bloque <code>docker.sources</code> añade el repositorio de Docker para tu versión de Debian y tu arquitectura.</li>
+    <li>La última línea te añade al grupo <code>docker</code> (capítulo 4). Cierra la sesión y vuelve a entrar para que tenga efecto.</li>
+  </ul>
+
+  <h2>1.5 Carpeta de stacks y Dockge</h2>
+  <p>Dockge es un panel web para ver y editar los <code>compose.yaml</code>.</p>
+  <pre>sudo mkdir -p /opt/stacks /opt/dockge
+sudo tee /opt/dockge/compose.yaml &lt;&lt;'EOF'
+services:
+  dockge:
+    image: louislam/dockge:1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5001:5001"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./data:/app/data
+      - /opt/stacks:/opt/stacks
+    environment:
+      - DOCKGE_STACKS_DIR=/opt/stacks
+    mem_limit: 256m
+EOF
+cd /opt/dockge &amp;&amp; docker compose up -d</pre>
+  <ul class="lineas">
+    <li><code>&lt;&lt;'EOF'</code> con comillas: el texto se escribe tal cual, sin sustituir variables.</li>
+    <li><code>restart: unless-stopped</code>: arranca solo tras un reinicio, salvo que lo pararas tú.</li>
+    <li>Monta <code>docker.sock</code>, el control de Docker. Eso le da poder total sobre el servidor: por eso escucha solo en <code>127.0.0.1</code>.</li>
+  </ul>
+  <p>Para abrirlo desde tu PC, crea un túnel SSH y abre <code>http://localhost:5001</code>:</p>
+  <pre><span class="c"># desde tu PC:</span>
+ssh -L 5001:127.0.0.1:5001 usuario@$SERVIDOR_IP</pre>
+  <div class="porque">Un túnel SSH lleva un puerto de tu PC hasta un puerto del servidor a través de la conexión SSH, cifrada y con tu clave. El panel nunca queda expuesto a la red.</div>
+  <div class="check"><b>Comprueba:</b> <code>sudo ufw status verbose</code> muestra <code>deny (incoming)</code>; <code>docker run --rm hello-world</code> imprime un saludo; y <code>ssh -o PubkeyAuthentication=no usuario@$SERVIDOR_IP</code> desde tu PC es rechazado con <code>Permission denied (publickey)</code>.</div>
+</section>
+
+<section class="cap" id="f2">
+  <span class="mk">§f2§</span>
+  <span class="globo">2</span>
+  <h1>Fase 2 · DNS con bloqueo</h1>
+  <p class="meta">40 minutos · Resultado: toda la casa navega sin anuncios ni rastreadores.</p>
+  <div class="porque">Cada aparato pregunta al DNS antes de conectarse. Si AdGuard contesta «no existe» a los dominios de publicidad, el anuncio no llega a cargarse (capítulo 3).</div>
+
+  <h2>2.1 Comprueba que el puerto 53 está libre</h2>
+  <pre>sudo ss -lunp | grep ':53 '</pre>
+  <p>No debe mostrar nada. Si aparece <code>systemd-resolved</code>, mira el capítulo 9.</p>
+
+  <h2>2.2 El compose de AdGuard Home</h2>
+  <p>Crea la carpeta con <code>sudo mkdir -p /opt/stacks/adguard</code> y dentro <code>compose.yaml</code> (con <code>sudo nano /opt/stacks/adguard/compose.yaml</code> o desde Dockge):</p>
+  <pre>services:
+  adguardhome:
+    image: adguard/adguardhome:v0.107.79
+    container_name: adguardhome
+    restart: unless-stopped
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+      - "127.0.0.1:3000:3000/tcp"
+    volumes:
+      - ./work:/opt/adguardhome/work
+      - ./conf:/opt/adguardhome/conf
+    mem_limit: 256m</pre>
+  <ul class="lineas">
+    <li>Fija la versión: elige la última estable en Docker Hub.</li>
+    <li>El 53 en TCP y UDP es el DNS para toda la casa. El 3000 es el panel, solo para el propio servidor.</li>
+    <li><code>work</code> guarda estadísticas y registro; <code>conf</code>, la configuración.</li>
+  </ul>
+  <div class="nota"><b>¿Por qué el 53 no lleva IP delante?</b> Es la única excepción a «publica siempre con IP». Si lo atas a la IP del servidor y esa IP llega tarde al arrancar (pasa con Wi-Fi), Docker no puede abrir el puerto y la casa se queda sin DNS. Abierto en todas las interfaces no es un riesgo mientras <b>nunca reenvíes el 53 en el router</b>: un DNS abierto a Internet se usa para atacar a terceros.</div>
+
+  <h2>2.3 Arranca y configura</h2>
+  <pre>cd /opt/stacks/adguard &amp;&amp; docker compose up -d
+<span class="c"># desde tu PC:</span>
+ssh -L 3000:127.0.0.1:3000 usuario@$SERVIDOR_IP
+<span class="c"># y abre http://localhost:3000</span></pre>
+  <p>En el asistente deja la interfaz web en el puerto 3000 y el DNS en el 53, y elige un usuario y una contraseña larga.</p>
+
+  <h2>2.4 Subida cifrada y DNS inverso</h2>
+  <p>En Ajustes → Configuración DNS, en <i>Servidores DNS de subida</i>, borra lo que haya y pon:</p>
+  <pre>https://dns.quad9.net/dns-query
+https://dns.cloudflare.com/dns-query</pre>
+  <p>En la misma página, en <i>Servidores DNS inversos privados</i>, pon la IP del router. Pulsa «Probar servidores de subida» y guarda.</p>
+
+  <h2>2.5 Lista para Smart TV</h2>
+  <p>Filtros → Listas de bloqueo DNS → Añadir lista → Elegir de la lista → <b>Smart-TV Blocklist</b>. Corta la publicidad de los menús y la telemetría de Samsung, LG y otras marcas.</p>
+
+  <h2>2.6 Apunta la casa al servidor</h2>
+  <p>Lo más cómodo es el router: en su DHCP, pon la IP del servidor como DNS, y todos los aparatos lo recibirán solos. Muchos routers de operadora no lo permiten; entonces, aparato por aparato:</p>
+  <table>
+    <thead><tr><th>Aparato</th><th>Dónde</th></tr></thead>
+    <tbody>
+      <tr><td>iPhone / iPad</td><td>Ajustes → Wi-Fi → (i) → Configurar DNS → Manual.</td></tr>
+      <tr><td>Android</td><td>Wi-Fi → tu red → Editar → Opciones avanzadas → IP estática → DNS 1.</td></tr>
+      <tr><td>Samsung (Tizen)</td><td>Ajustes → General → Red → Estado de red → Ajustes IP → DNS manual.</td></tr>
+      <tr><td>Android TV / Google TV</td><td>Red → tu Wi-Fi → IP estática; ahí aparece el campo DNS.</td></tr>
+      <tr><td>Windows / macOS</td><td>Propiedades de la conexión → DNS manual.</td></tr>
+    </tbody>
+  </table>
+  <div class="aviso"><b>Al pasar una tele a IP manual</b> pide también IP y puerta de enlace. Usa una IP libre de tu red (y resérvala en el router), el router como puerta de enlace y el servidor como DNS. Si dejas la puerta de enlace en <code>0.0.0.0</code>, la tele se queda sin Internet.</div>
+  <div class="check"><b>Comprueba:</b> instala <code>dig</code> con <code>sudo apt install -y bind9-dnsutils</code>. <code>dig @$SERVIDOR_IP doubleclick.net</code> y <code>dig @$SERVIDOR_IP samsungads.com</code> devuelven <code>0.0.0.0</code>, y en el registro de consultas de AdGuard aparecen tus aparatos.</div>
+</section>
+
+<section class="cap" id="f3">
+  <span class="mk">§f3§</span>
+  <span class="globo">3</span>
+  <h1>Fase 3 · Acceso desde fuera con Cloudflare</h1>
+  <p class="meta">1 hora · Resultado: tus webs en Internet, con login por email y doble factor, sin abrir puertos.</p>
+  <div class="porque"><code>cloudflared</code> abre una conexión saliente hacia Cloudflare. Las visitas entran por ahí después de pasar el login de Access. El router no abre nada (capítulo 6).</div>
+
+  <h2>3.1 Crea el túnel</h2>
+  <p>En el panel de Cloudflare: Zero Trust → Networks → Tunnels → <i>Create a tunnel</i> → tipo <i>Cloudflared</i>. Ponle un nombre (por ejemplo «casa») y copia el token que aparece en el comando de instalación (la parte larga después de <code>--token</code>).</p>
+
+  <h2>3.2 Guarda el token</h2>
+  <pre>sudo install -d -m 755 /opt/stacks/cloudflared
+sudo install -m 600 /dev/null /opt/stacks/cloudflared/.env
+read -rsp 'Token del túnel: ' T; echo
+printf 'TUNNEL_TOKEN=%s\n' "$T" | sudo tee /opt/stacks/cloudflared/.env &gt;/dev/null; unset T</pre>
+  <ul class="lineas">
+    <li>Las dos primeras líneas crean la carpeta y un <code>.env</code> vacío que solo root puede leer.</li>
+    <li><code>read -rsp</code> pide el token sin mostrarlo en pantalla ni guardarlo en el historial.</li>
+    <li><code>printf … | sudo tee</code> lo escribe en el archivo; <code>unset T</code> lo borra de la memoria de la terminal.</li>
+  </ul>
+
+  <h2>3.3 El compose de cloudflared</h2>
+  <p>Crea <code>/opt/stacks/cloudflared/compose.yaml</code>:</p>
+  <pre>services:
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.0
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    env_file: .env
+    mem_limit: 128m</pre>
+  <p><code>--no-autoupdate</code>: las actualizaciones las decides tú cambiando la versión. <code>env_file</code> carga el token. Arranca con <code>cd /opt/stacks/cloudflared &amp;&amp; docker compose up -d</code>; en el panel el túnel pasa a <i>Healthy</i>.</p>
+
+  <h2>3.4 Publica un servicio</h2>
+  <p>En el túnel → <i>Public Hostname</i> → <i>Add</i>: subdominio <code>app</code>, dominio <code>tudominio.com</code>, servicio <code>http://172.17.0.1:8090</code>.</p>
+  <p><code>172.17.0.1</code> es la IP del servidor en la red interna de Docker. Publica el contenedor de tu servicio solo ahí, con <code>"172.17.0.1:8090:80"</code> en su compose: el túnel lo alcanza, pero la red de casa no.</p>
+  <div class="nota"><b>Si el servicio no va en Docker</b> sino directamente en el servidor, el tráfico del túnel entra por INPUT y UFW lo corta. Haz que el servicio escuche en <code>172.17.0.1</code> y abre solo ese puerto a las redes de Docker:<br><code>sudo ufw allow in from 172.16.0.0/12 to 172.17.0.1 port 8090 proto tcp</code></div>
+
+  <h2>3.5 Protege cada web con Access</h2>
+  <p>Zero Trust → Access → Applications → <i>Add an application</i> → <i>Self-hosted</i>. Dominio: <code>app.tudominio.com</code>. Política: acción <i>Allow</i>, regla <i>Emails</i> con tu correo. En métodos de login, <i>One-time PIN</i>.</p>
+  <div class="aviso"><b>Sin aplicación de Access, la web queda abierta a todo Internet.</b> Crea la aplicación antes de dar a conocer el subdominio, o en el mismo momento.</div>
+
+  <h2>3.6 Doble factor, en este orden</h2>
+  <ol>
+    <li>Crea la aplicación <i>App Launcher</i> (Access → Applications → App Launcher) con la misma política.</li>
+    <li>Registra tu método (app TOTP o llave) en <code>https://&lt;tu-equipo&gt;.cloudflareaccess.com/AddMfaDevice</code>.</li>
+    <li>Solo entonces, en Settings → Authentication, exige MFA para todas las aplicaciones.</li>
+  </ol>
+  <h2>3.7 TLS mínimo</h2>
+  <p>En tu dominio → SSL/TLS → Edge Certificates, sube <i>Minimum TLS Version</i> a 1.2. Las versiones anteriores tienen fallos conocidos.</p>
+  <div class="check"><b>Comprueba:</b> abre <code>app.tudominio.com</code> con los datos móviles (no con el Wi-Fi de casa). Debe pedirte el código por email, después el segundo factor, y mostrar tu servicio.</div>
+</section>
+
+<section class="cap" id="f4">
+  <span class="mk">§f4§</span>
+  <span class="globo">4</span>
+  <h1>Fase 4 · VPN con WireGuard</h1>
+  <p class="meta">1 hora · Resultado: desde el móvil, fuera de casa, llegas a todo como si estuvieras dentro.</p>
+  <div class="porque">Cloudflare sirve para webs. Para el resto (SSH, impresora, el filtro de AdGuard fuera de casa) hace falta una VPN (capítulo 7).</div>
+
+  <h2>4.1 Configura el servidor</h2>
+  <p>Cambia <code>wlp1s0</code> por tu interfaz:</p>
+  <pre>sudo apt install -y wireguard-tools
+sudo install -d -m 700 /etc/wireguard
+sudo sh -c 'umask 077; cat &gt; /etc/wireguard/wg0.conf' &lt;&lt;EOF
+[Interface]
+Address = 10.8.0.1/24
+ListenPort = 51820
+PrivateKey = $(wg genkey)
+PostUp = iptables -t nat -A POSTROUTING -s 10.8.0.0/24 -o wlp1s0 -j MASQUERADE
+PostDown = iptables -t nat -D POSTROUTING -s 10.8.0.0/24 -o wlp1s0 -j MASQUERADE
+EOF
+echo 'net.ipv4.ip_forward = 1' | sudo tee /etc/sysctl.d/90-wireguard.conf
+sudo sysctl -p /etc/sysctl.d/90-wireguard.conf
+sudo systemctl enable --now wg-quick@wg0</pre>
+  <ul class="lineas">
+    <li><code>umask 077</code>: el archivo se crea legible solo por root, porque lleva la clave privada.</li>
+    <li><code>$(wg genkey)</code> genera la clave privada del servidor y la escribe directamente en el archivo.</li>
+    <li><code>PostUp</code> / <code>PostDown</code> añaden y quitan el MASQUERADE al levantar y bajar la VPN.</li>
+    <li><code>ip_forward = 1</code> permite al servidor reenviar tráfico entre la VPN y la red de casa.</li>
+    <li><code>enable --now</code>: arranca la VPN ahora y en cada reinicio.</li>
+  </ul>
+
+  <h2>4.2 Abre el firewall: cuatro reglas</h2>
+  <pre>sudo ufw allow 51820/udp
+sudo ufw route allow in on wg0 out on wlp1s0 to $RED_CASA
+sudo ufw allow in on wg0 to $SERVIDOR_IP port 443 proto tcp
+sudo ufw allow in on wg0 to $SERVIDOR_IP port 22 proto tcp</pre>
+  <ul class="lineas">
+    <li>La primera deja llegar las conexiones de la VPN.</li>
+    <li>La segunda deja <b>atravesar</b> el servidor hacia los aparatos de casa (capítulo 5).</li>
+    <li>La tercera y la cuarta dejan <b>entrar</b> en el propio servidor por HTTPS y SSH. La VPN llega con IP <code>10.8.0.x</code>, que la regla de SSH de la fase 1 no incluye.</li>
+    <li>El DNS no necesita regla: el 53 lo publica Docker, que se salta UFW.</li>
+  </ul>
+
+  <h2>4.3 Abre el puerto en el router</h2>
+  <p>Crea una redirección de puertos: <b>UDP 51820 → la IP del servidor</b>. Si el router pide elegir un aparato y el servidor no aparece, usa la opción de escribir la IP a mano.</p>
+
+  <h2>4.4 El nombre de la VPN</h2>
+  <p>En Cloudflare DNS, crea un registro <b>A</b> <code>vpn.tudominio.com</code> con tu IP pública y la nube <b>gris</b> (sin proxy). El proxy de Cloudflare no transporta UDP. Esa IP queda visible en el registro; con una VPN directa es inevitable.</p>
+
+  <h2>4.5 Crea el primer dispositivo</h2>
+  <pre>sudo apt install -y qrencode
+umask 077; wg genkey | tee movil.key | wg pubkey &gt; movil.pub
+sudo wg set wg0 peer "$(cat movil.pub)" allowed-ips 10.8.0.2/32
+sudo wg-quick save wg0
+cat &gt; movil.conf &lt;&lt;EOF
+[Interface]
+PrivateKey = $(cat movil.key)
+Address = 10.8.0.2/32
+DNS = $SERVIDOR_IP
+
+[Peer]
+PublicKey = $(sudo wg show wg0 public-key)
+Endpoint = vpn.tudominio.com:51820
+AllowedIPs = $RED_CASA, 10.8.0.0/24
+PersistentKeepalive = 25
+EOF
+qrencode -t ansiutf8 &lt; movil.conf
+shred -u movil.key movil.conf</pre>
+  <ul class="lineas">
+    <li>La segunda línea crea el par de claves del móvil.</li>
+    <li><code>wg set … peer</code> autoriza su clave pública con la IP <code>10.8.0.2</code>; <code>wg-quick save</code> lo guarda en <code>wg0.conf</code>.</li>
+    <li>El bloque <code>movil.conf</code> es la configuración del móvil: su clave privada, su IP, el servidor como DNS (así el filtro de anuncios funciona fuera de casa) y el túnel dividido.</li>
+    <li><code>qrencode</code> la muestra como QR en la terminal. Escanéalo con la app WireGuard.</li>
+    <li><code>shred -u</code> borra la clave privada del móvil del servidor: no debe quedarse aquí.</li>
+  </ul>
+  <h3>Más dispositivos, y cómo quitar uno</h3>
+  <p>Repite el paso con otro nombre de archivo y la siguiente IP libre: <code>10.8.0.3/32</code>, <code>10.8.0.4/32</code>… Apunta qué IP es de quién en la ficha del apéndice D. Para quitar un dispositivo perdido, busca su clave pública con <code>sudo wg show wg0</code> y bórrala:</p>
+  <pre>sudo wg set wg0 peer "CLAVE_PUBLICA_DEL_DISPOSITIVO" remove
+sudo wg-quick save wg0</pre>
+
+  <h2>4.6 DNS dinámico</h2>
+  <p>Crea en Cloudflare → My Profile → API Tokens un token con la plantilla <i>Edit zone DNS</i>, limitado a tu dominio. Guárdalo igual que el del túnel:</p>
+  <pre>sudo install -d -m 755 /opt/stacks/ddns
+sudo install -m 600 /dev/null /opt/stacks/ddns/.env
+read -rsp 'Token de la API: ' T; echo
+printf 'CLOUDFLARE_API_TOKEN=%s\n' "$T" | sudo tee /opt/stacks/ddns/.env &gt;/dev/null; unset T</pre>
+  <p>Y <code>/opt/stacks/ddns/compose.yaml</code>:</p>
+  <pre>services:
+  ddns:
+    image: favonia/cloudflare-ddns:1
+    restart: unless-stopped
+    network_mode: host
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [all]
+    security_opt: [no-new-privileges:true]
+    env_file: .env
+    environment:
+      - DOMAINS=vpn.tudominio.com
+      - PROXIED=false
+      - IP6_PROVIDER=none
+    mem_limit: 64m</pre>
+  <ul class="lineas">
+    <li>Cambia <code>:1</code> por la versión exacta que veas en Docker Hub.</li>
+    <li><code>read_only</code>, <code>cap_drop</code> y <code>no-new-privileges</code> quitan al contenedor todo permiso que no necesita.</li>
+    <li><code>PROXIED=false</code> mantiene la nube gris; <code>IP6_PROVIDER=none</code> no toca IPv6.</li>
+  </ul>
+  <div class="check"><b>Comprueba:</b> con los datos móviles y la VPN activa, abre en el navegador <code>https://</code> seguido de la IP del servidor, y entra por SSH. En el servidor, <code>sudo wg show</code> muestra <code>latest handshake</code> hace unos segundos. Con la VPN, el registro de AdGuard muestra consultas desde <code>10.8.0.2</code>.</div>
+</section>
+
+<section class="cap" id="f5">
+  <span class="mk">§f5§</span>
+  <span class="globo">5</span>
+  <h1>Fase 5 · Un panel propio sin dar root a la web</h1>
+  <p class="meta">Opcional · Para quien quiera programar su propio panel.</p>
+  <p>Nuestro panel (PouchHome) es una aplicación web instalable (PWA) con una API en FastAPI. Su código no es público, pero su diseño de seguridad sí se puede copiar. La idea central: <b>la parte que da la cara a la red no tiene privilegios, y la parte con privilegios no da la cara a la red</b>.</p>
+  <table>
+    <thead><tr><th>Pieza</th><th>Qué hace</th><th>Por qué así</th></tr></thead>
+    <tbody>
+      <tr><td>API</td><td>Usuario sin privilegios, escucha solo en <code>127.0.0.1</code></td><td>Si alguien la compromete, no tiene root ni red abierta.</td></tr>
+      <tr><td>Agente</td><td>Root, sin red, socket Unix con una lista cerrada de operaciones</td><td>La web no puede ejecutar comandos: solo pedir «reinicia este stack» o «añade este dispositivo VPN».</td></tr>
+      <tr><td>Proxy de Docker</td><td><code>tecnativa/docker-socket-proxy</code> con <code>POST=0</code></td><td>La API ve los contenedores pero no puede crearlos ni pararlos.</td></tr>
+      <tr><td>Caddy</td><td>HTTPS con certificado interno en casa y cabeceras CSP estrictas</td><td>El panel funciona aunque Cloudflare caiga.</td></tr>
+      <tr><td>Login</td><td>Desde fuera, JWT de Access verificado. En casa o con la VPN, contraseña + TOTP</td><td>Una petición que llega por el túnel nunca puede usar el login local.</td></tr>
+      <tr><td>Red</td><td>Inventario cada 5 minutos, sin root (fase 6)</td><td>No necesita privilegios ni sockets crudos.</td></tr>
+      <tr><td>PWA</td><td>El service worker nunca guarda respuestas de <code>/api</code></td><td>Los datos del servidor no quedan en la caché del móvil.</td></tr>
+    </tbody>
+  </table>
+  <h2>Tres reglas más</h2>
+  <ul>
+    <li><b>Acciones peligrosas con confirmación</b> y sesión reciente: reiniciar o borrar pide volver a autenticarse si la sesión tiene horas.</li>
+    <li><b>Registro de auditoría</b> de cada acción: quién, qué, cuándo y desde dónde.</li>
+    <li><b>Historial de métricas</b> en SQLite con 30 días, que se borra solo.</li>
+  </ul>
+  <div class="nota"><b>Si no vas a programar nada:</b> Dockge (fase 1) y el panel de AdGuard (fase 2) cubren lo esencial. Para vigilar que todo sigue vivo, Uptime Kuma es una buena opción con el mismo patrón: escuchando en <code>127.0.0.1</code> o detrás de Access.</div>
+</section>
+
+<section class="cap" id="f6">
+  <span class="mk">§f6§</span>
+  <span class="globo">6</span>
+  <h1>Fase 6 · Qué hay en tu red</h1>
+  <p class="meta">20 minutos · Resultado: sabes qué es cada aparato conectado.</p>
+  <div class="porque">El servidor no es el router, así que solo ve a quien le habla. Para ver al resto, manda un paquete vacío a cada IP: el sistema tiene que averiguar la MAC de cada una (protocolo ARP) y la apunta en su tabla. Basta con que el aparato conteste a ARP; no hace falta que tenga nada abierto.</div>
+  <h2>6.1 El barrido</h2>
+  <pre>sudo apt install -y nmap
+sudo nmap -sn $RED_CASA</pre>
+  <p><code>-sn</code> descubre aparatos sin escanear puertos. Cada línea <code>Nmap scan report for iPhone (…)</code> trae el nombre que el aparato dio al router, gracias al DNS inverso de la fase 2.</p>
+  <h2>6.2 Los que salen sin nombre</h2>
+  <pre>sudo nmap -Pn -p 22,445,6668,8008,8009,62078 IP_DEL_APARATO</pre>
+  <table>
+    <thead><tr><th>Puerto abierto</th><th>Suele ser</th></tr></thead>
+    <tbody>
+      <tr><td><code>8008</code>, <code>8009</code></td><td>Chromecast, Google TV o altavoz con Google Cast. Su nombre: <code>curl http://IP_DEL_APARATO:8008/setup/eureka_info</code></td></tr>
+      <tr><td><code>62078</code></td><td>iPhone o iPad</td></tr>
+      <tr><td><code>6668</code></td><td>Enchufe, bombilla o cámara Tuya / Smart Life</td></tr>
+      <tr><td><code>445</code></td><td>PC Windows o NAS con carpetas compartidas</td></tr>
+      <tr><td><code>22</code></td><td>Linux, NAS o Raspberry Pi con SSH</td></tr>
+    </tbody>
+  </table>
+  <p>Si aún dudas, desconecta el aparato que sospechas y repite el barrido: el que falte es ese.</p>
+  <div class="aviso"><b>Móviles con MAC privada.</b> iPhone y Android inventan una MAC por red, y algunos la cambian cada cierto tiempo, así que aparecen como aparatos nuevos. En el iPhone: Ajustes → Wi-Fi → (i) → Dirección Wi-Fi privada → <b>Fija</b>.</div>
+  <div class="check"><b>Comprueba:</b> el número de aparatos del barrido coincide con la lista de dispositivos del router.</div>
+</section>
+
+<section class="cap" id="f7">
+  <span class="mk">§f7§</span>
+  <span class="globo">7</span>
+  <h1>Fase 7 · Copias y mantenimiento</h1>
+  <p class="meta">30 minutos · Resultado: una copia diaria fuera del disco, probada.</p>
+  <div class="porque">Todo lo que has montado cabe en cuatro carpetas. Si las copias fuera del servidor, reinstalar es cuestión de una tarde. Una copia en el mismo disco no sirve cuando el disco falla.</div>
+  <h2>7.1 Qué guardar</h2>
+  <table>
+    <thead><tr><th>Carpeta</th><th>Qué contiene</th></tr></thead>
+    <tbody>
+      <tr><td><code>/opt/stacks</code></td><td>Cada <code>compose.yaml</code>, sus <code>.env</code> con tokens y los datos de cada servicio</td></tr>
+      <tr><td><code>/opt/dockge</code></td><td>El panel de stacks</td></tr>
+      <tr><td><code>/etc/wireguard</code></td><td>La clave privada del servidor y la lista de dispositivos</td></tr>
+      <tr><td><code>/etc/ufw</code></td><td>Las reglas del firewall</td></tr>
+    </tbody>
+  </table>
+  <h2>7.2 El disco de copias</h2>
+  <p>Conecta un disco USB, mira su nombre con <code>lsblk -f</code> y móntalo en <code>/mnt/copias</code>. Para que se monte solo, añade una línea a <code>/etc/fstab</code> con su UUID y la opción <code>nofail</code>, que evita que el servidor se quede parado al arrancar si el disco no está.</p>
+  <h2>7.3 El script de copia</h2>
+  <pre>sudo tee /usr/local/sbin/copia-homelab &lt;&lt;'EOF'
+#!/bin/sh
+set -eu
+DESTINO=/mnt/copias/homelab
+mountpoint -q /mnt/copias || { echo "El disco de copias no está montado" &gt;&amp;2; exit 1; }
+mkdir -p "$DESTINO"
+umask 077
+tar -czf "$DESTINO/homelab-$(date +%F).tar.gz" /opt/stacks /opt/dockge /etc/wireguard /etc/ufw
+ls -1t "$DESTINO"/homelab-*.tar.gz | tail -n +8 | xargs -r rm --
+EOF
+sudo chmod 700 /usr/local/sbin/copia-homelab
+echo '30 3 * * * root /usr/local/sbin/copia-homelab' | sudo tee /etc/cron.d/copia-homelab</pre>
+  <ul class="lineas">
+    <li><code>set -eu</code>: si algo falla, el script se detiene en vez de seguir a ciegas.</li>
+    <li><code>mountpoint -q</code>: si el disco no está montado, no escribe la copia en el disco del sistema por error.</li>
+    <li><code>umask 077</code>: la copia lleva claves; solo root puede leerla.</li>
+    <li>La última línea del script borra las copias más antiguas y deja las 7 últimas.</li>
+    <li>El archivo de <code>cron.d</code> la ejecuta cada día a las 3:30.</li>
+  </ul>
+  <div class="aviso"><b>La copia lleva tokens y claves privadas.</b> Si el disco sale de casa, cífralo. Las bases de datos (Nextcloud, Immich) se copian mejor con su propio volcado que en caliente con <code>tar</code>.</div>
+  <h2>7.4 Prueba a restaurar</h2>
+  <pre>mkdir -p /tmp/prueba &amp;&amp; sudo tar -xzf /mnt/copias/homelab/homelab-$(date +%F).tar.gz -C /tmp/prueba
+sudo ls /tmp/prueba/opt/stacks
+sudo rm -rf /tmp/prueba</pre>
+  <p>Una copia que nunca has restaurado es una esperanza, no una copia. Para restaurar de verdad tras reinstalar: repite la fase 1, extrae el archivo en <code>/</code> y arranca cada stack con <code>docker compose up -d</code>.</p>
+  <h2>7.5 Actualizar un servicio</h2>
+  <pre>cd /opt/stacks/adguard
+docker compose pull &amp;&amp; docker compose up -d
+docker image prune -f</pre>
+  <p>Antes, cambia la versión en su <code>compose.yaml</code> y lee las notas de la versión. Una actualización cada vez, con copia del día hecha. Si algo falla, vuelve a poner la versión anterior y repite.</p>
+  <div class="check"><b>Comprueba:</b> <code>sudo /usr/local/sbin/copia-homelab &amp;&amp; ls -lh /mnt/copias/homelab</code> muestra el archivo de hoy, y la restauración de prueba enseña tus stacks.</div>
+</section>
+
+<!-- ============ PARTE III ============ -->
+<section class="parte"><span class="num">Parte III</span><h1>Vivir con él</h1><p>Cómo encontrar qué falla, los errores que nos pasaron, qué revisar cada cierto tiempo y qué no esperar de esta instalación.</p></section>
+
+<section class="cap" id="c8">
+  <span class="mk">§c8§</span>
+  <h1>8. Cuando algo falla</h1>
+  <p>Casi todos los fallos son de uno de cuatro tipos: el servicio no está en marcha, escucha donde no toca, el firewall lo corta o el nombre no resuelve. Comprueba en ese orden.</p>
+  <h2>1. ¿Está en marcha?</h2>
+  <pre>docker ps --format 'table {{.Names}}\t{{.Status}}'
+docker compose logs --tail 50</pre>
+  <p>El segundo, dentro de la carpeta del stack, muestra sus últimos mensajes. Un contenedor que se reinicia sin parar (<code>Restarting</code>) casi siempre explica el motivo en el registro. Para servicios del sistema: <code>systemctl status wg-quick@wg0</code> y <code>journalctl -u wg-quick@wg0 -n 50</code>.</p>
+  <h2>2. ¿Escucha donde debe?</h2>
+  <pre>sudo ss -ltnup</pre>
+  <p>Lista todo lo que escucha, con su IP y puerto. <code>127.0.0.1:3000</code> solo es accesible desde el servidor; <code>0.0.0.0:53</code>, desde cualquier sitio.</p>
+  <h2>3. ¿Lo corta el firewall?</h2>
+  <pre>sudo ufw status numbered
+sudo ufw status verbose</pre>
+  <p>Busca una regla que permita ese puerto desde ese origen. Recuerda los dos casos: entrar en el servidor (<code>allow</code>) o atravesarlo (<code>route allow</code>). Para borrar una regla, <code>sudo ufw delete NÚMERO</code>.</p>
+  <h2>4. ¿Resuelve el nombre?</h2>
+  <pre>dig @$SERVIDOR_IP app.tudominio.com
+dig app.tudominio.com @1.1.1.1</pre>
+  <p>Si el primero falla y el segundo no, el problema es AdGuard (quizá lo está bloqueando: míralo en el registro de consultas y desbloquéalo).</p>
+  <h2>La VPN no conecta</h2>
+  <pre>sudo wg show</pre>
+  <ul>
+    <li>Sin <code>latest handshake</code>: el paquete no llega. Revisa la redirección del router, la regla <code>51820/udp</code> y que <code>vpn.tudominio.com</code> apunta a tu IP pública actual.</li>
+    <li>Con handshake pero sin acceso: el túnel funciona y el problema es de firewall o de MASQUERADE (¿la interfaz del <code>PostUp</code> es la tuya?).</li>
+  </ul>
+</section>
+
+<section class="cap" id="c9">
+  <span class="mk">§c9§</span>
+  <h1>9. Errores reales y su arreglo</h1>
+  <p>Todos nos pasaron montando esta instalación.</p>
+  <table>
+    <thead><tr><th>Síntoma</th><th>Causa</th><th>Arreglo</th></tr></thead>
+    <tbody>
+      <tr><td>Con la VPN, la IP del servidor se queda cargando en el navegador</td><td>El panel usa la red del host, así que su tráfico entra por INPUT y no por la regla de reenvío</td><td><code>ufw allow in on wg0 to $SERVIDOR_IP port 443 proto tcp</code></td></tr>
+      <tr><td>Con la VPN, SSH al servidor se queda colgado</td><td>La regla de SSH solo admite la red de casa, y la VPN llega con IP <code>10.8.0.x</code></td><td><code>ufw allow in on wg0 to $SERVIDOR_IP port 22 proto tcp</code></td></tr>
+      <tr><td>La tele se queda sin Internet después de poner el DNS a mano</td><td>Al pasar a IP manual se quedó con la IP del servidor y puerta de enlace <code>0.0.0.0</code></td><td>IP libre de tu red, puerta de enlace = router, DNS = servidor</td></tr>
+      <tr><td>Access dice «contacte con el administrador»</td><td>MFA exigido antes de registrar ningún método</td><td>Desactivar el requisito, registrar el método y volver a activarlo</td></tr>
+      <tr><td>AdGuard no arranca: <code>address already in use</code> en el 53</td><td>Otro resolvedor local ocupa el puerto, normalmente <code>systemd-resolved</code></td><td>Comprobarlo con <code>sudo ss -lunp | grep ':53 '</code>; si es resolved, poner <code>DNSStubListener=no</code> en <code>/etc/systemd/resolved.conf</code> y reiniciarlo</td></tr>
+      <tr><td>El panel en vivo muestra «Reconectando» sin parar</td><td>La unidad systemd tenía <code>RestrictAddressFamilies</code> sin <code>AF_NETLINK</code>, y leer las interfaces de red fallaba</td><td>Añadir <code>AF_NETLINK</code> a la unidad</td></tr>
+      <tr><td>El panel en vivo se queda en «reconectando» aunque la página carga</td><td>El navegador aceptó el certificado como excepción, pero no confía en él para el WebSocket</td><td>Importar la CA local de Caddy en el navegador (Autoridades) y borrar la excepción antigua</td></tr>
+      <tr><td>Un comando pegado falla con <code>^[[200~</code></td><td>La terminal añade marcas de «pegado entre corchetes»</td><td>Pegar en una terminal recién abierta o escribirlo a mano</td></tr>
+      <tr><td>Un servicio es accesible desde la red aunque UFW lo bloquea</td><td>Docker publica los puertos con sus propias reglas</td><td>Publicar con IP: <code>127.0.0.1:puerto</code></td></tr>
+      <tr><td>Un resolvedor recursivo (Unbound) no aporta privacidad</td><td>El router intercepta el puerto 53 hacia Internet</td><td>AdGuard con subida cifrada DoH</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="cap" id="c10">
+  <span class="mk">§c10§</span>
+  <h1>10. Mantenimiento y seguridad</h1>
+  <h2>Calendario</h2>
+  <table>
+    <thead><tr><th>Cada</th><th>Qué</th></tr></thead>
+    <tbody>
+      <tr><td>Semana</td><td>Mira que la copia de anoche existe (<code>ls -lh /mnt/copias/homelab</code>). Echa un vistazo al registro de AdGuard por si algo útil está bloqueado.</td></tr>
+      <tr><td>Mes</td><td>Revisa las versiones nuevas de cada imagen y actualiza una a una (fase 7). <code>sudo apt full-upgrade</code> y reinicia si hay núcleo nuevo. Mira el espacio libre con <code>df -h</code>.</td></tr>
+      <tr><td>Trimestre</td><td>Restaura una copia de prueba. Repasa la lista de dispositivos de la VPN y la política de Access: quita lo que ya no uses.</td></tr>
+      <tr><td>Año</td><td>Rota los tokens del túnel y de la API de Cloudflare. Renueva el dominio.</td></tr>
+    </tbody>
+  </table>
+  <h2>Lista de seguridad</h2>
+  <ul>
+    <li>SSH solo con clave, sin root, y abierto solo a casa y a la VPN.</li>
+    <li>UFW con <code>deny incoming</code> por defecto.</li>
+    <li>Ningún puerto de Docker publicado sin IP, salvo el 53.</li>
+    <li>En el router, una sola redirección: UDP 51820. Nunca el 53, el 22 ni el 80/443.</li>
+    <li>Cada web pública con su aplicación de Access y MFA exigido.</li>
+    <li>Tokens en <code>.env</code> con permisos 600, nunca en un repositorio.</li>
+    <li>Imágenes con versión fija; actualizaciones de seguridad de Debian automáticas.</li>
+    <li>Copia diaria fuera del disco, restaurada al menos una vez.</li>
+  </ul>
+  <h2>Si sospechas que alguien entró</h2>
+  <ol>
+    <li>Rota el token del túnel (<i>Refresh token</i> en el panel) y los tokens de la API.</li>
+    <li>Revisa <code>sudo wg show</code> y borra cualquier dispositivo que no reconozcas.</li>
+    <li>Revisa el registro de Access en Cloudflare (Logs → Access) y los accesos SSH con <code>journalctl -u ssh</code>.</li>
+    <li>Si hay dudas sobre el propio servidor, reinstala desde cero y restaura solo los datos, no los binarios.</li>
+  </ol>
+</section>
+
+<section class="cap" id="c11">
+  <span class="mk">§c11§</span>
+  <h1>11. Lo que esto no hace</h1>
+  <ul>
+    <li><b>No quita los anuncios de YouTube, Prime Video ni Pluto TV.</b> Vienen del mismo servidor que el vídeo, y bloquearlos por DNS rompería el vídeo.</li>
+    <li><b>No cubre aparatos con DNS fijo de fábrica.</b> Algunas teles preguntan a 8.8.8.8 directamente; si el router no intercepta ese tráfico hacia el servidor, AdGuard no lo ve.</li>
+    <li><b>La VPN depende de que el registro <code>vpn</code> esté al día.</b> Sin el DDNS de la fase 4, deja de conectar cuando cambia tu IP pública.</li>
+    <li><b>El firewall del servidor no es el de la casa.</b> UFW protege el servidor; los demás aparatos dependen del router.</li>
+    <li><b>Si el servidor se apaga, la casa se queda sin DNS.</b> Apunta la IP del router para ponerla a mano mientras lo arreglas.</li>
+  </ul>
+  <h2>Si tu operador usa CG-NAT</h2>
+  <p>Sin IP pública propia no puedes recibir conexiones, así que la fase 4 no funciona tal cual. Tienes tres salidas:</p>
+  <ul>
+    <li><b>Pedir IP pública al operador.</b> Muchos la dan gratis si la pides por teléfono.</li>
+    <li><b>Una VPN en malla</b> como Tailscale, o Headscale si quieres el servidor de control en casa. Conectan sin abrir puertos.</li>
+    <li><b>Cloudflare para todo lo web</b> (fase 3), que funciona igual con CG-NAT porque la conexión sale del servidor.</li>
+  </ul>
+</section>
+
+<!-- ============ APÉNDICES ============ -->
+<section class="cap" id="ap-a">
+  <span class="mk">§ap-a§</span>
+  <h1>A. Glosario</h1>
+  <table>
+    <tbody>
+      <tr><td><b>Access</b></td><td>Servicio de Cloudflare que pide identificarse antes de dejar pasar a una web.</td></tr>
+      <tr><td><b>AllowedIPs</b></td><td>En WireGuard, qué direcciones van por la VPN.</td></tr>
+      <tr><td><b>ARP</b></td><td>Protocolo con el que un aparato averigua la MAC que corresponde a una IP de su red.</td></tr>
+      <tr><td><b>CG-NAT</b></td><td>NAT del operador que comparte una IP pública entre muchas casas.</td></tr>
+      <tr><td><b>Compose</b></td><td>Archivo <code>compose.yaml</code> que describe uno o varios contenedores.</td></tr>
+      <tr><td><b>Contenedor</b></td><td>Programa en marcha aislado del resto del sistema, creado a partir de una imagen.</td></tr>
+      <tr><td><b>DDNS</b></td><td>DNS dinámico: actualiza un nombre cuando cambia tu IP pública.</td></tr>
+      <tr><td><b>DHCP</b></td><td>Protocolo con el que el router reparte IP a los aparatos.</td></tr>
+      <tr><td><b>DNS</b></td><td>Sistema que traduce nombres (<code>google.com</code>) a direcciones IP.</td></tr>
+      <tr><td><b>DoH</b></td><td>DNS sobre HTTPS: preguntas DNS cifradas.</td></tr>
+      <tr><td><b>Imagen</b></td><td>Paquete con un programa y todo lo que necesita, listo para crear contenedores.</td></tr>
+      <tr><td><b>Interfaz</b></td><td>Cada conexión de red del servidor: <code>wlp1s0</code> (Wi-Fi), <code>enp2s0</code> (cable), <code>wg0</code> (VPN).</td></tr>
+      <tr><td><b>MAC</b></td><td>Identificador de la tarjeta de red de cada aparato.</td></tr>
+      <tr><td><b>MASQUERADE</b></td><td>Cambiar el remitente de un paquete por la IP del servidor antes de reenviarlo.</td></tr>
+      <tr><td><b>MFA</b></td><td>Doble factor: algo que sabes (o recibes) más algo que tienes.</td></tr>
+      <tr><td><b>NAT</b></td><td>Traducción que permite a toda la casa salir a Internet con una sola IP pública.</td></tr>
+      <tr><td><b>Peer</b></td><td>Cada extremo autorizado de la VPN.</td></tr>
+      <tr><td><b>Puerto</b></td><td>Número que identifica un servicio dentro de un aparato.</td></tr>
+      <tr><td><b>Redirección de puertos</b></td><td>Regla del router que manda lo que llega a un puerto hacia un aparato de casa.</td></tr>
+      <tr><td><b>Stack</b></td><td>Un servicio con su carpeta y su <code>compose.yaml</code> en <code>/opt/stacks</code>.</td></tr>
+      <tr><td><b>Token</b></td><td>Clave larga que identifica a un programa ante un servicio. Se guarda como una contraseña.</td></tr>
+      <tr><td><b>TOTP</b></td><td>Códigos de 6 cifras que cambian cada 30 segundos, generados por una app.</td></tr>
+      <tr><td><b>Túnel dividido</b></td><td>VPN por la que solo va el tráfico de casa.</td></tr>
+      <tr><td><b>UFW</b></td><td>Herramienta sencilla para manejar el firewall de Linux.</td></tr>
+      <tr><td><b>Volumen</b></td><td>Carpeta del servidor montada dentro de un contenedor, donde viven sus datos.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="cap" id="ap-b">
+  <span class="mk">§ap-b§</span>
+  <h1>B. Puertos y direcciones</h1>
+  <table>
+    <thead><tr><th>Puerto</th><th>Servicio</th><th>Accesible desde</th></tr></thead>
+    <tbody>
+      <tr><td>22/tcp</td><td>SSH</td><td>Red de casa y VPN</td></tr>
+      <tr><td>53/tcp+udp</td><td>DNS de AdGuard</td><td>Red de casa y VPN (nunca reenviado en el router)</td></tr>
+      <tr><td>443/tcp</td><td>Panel por HTTPS (Caddy)</td><td>Red de casa y VPN</td></tr>
+      <tr><td>3000/tcp</td><td>Panel de AdGuard</td><td>Solo el servidor (túnel SSH)</td></tr>
+      <tr><td>5001/tcp</td><td>Dockge</td><td>Solo el servidor (túnel SSH)</td></tr>
+      <tr><td>8090/tcp</td><td>Ejemplo de web publicada</td><td>Solo el túnel de Cloudflare (<code>172.17.0.1</code>)</td></tr>
+      <tr><td>51820/udp</td><td>WireGuard</td><td>Internet (única redirección del router)</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th>Dirección</th><th>Qué es</th></tr></thead>
+    <tbody>
+      <tr><td><code>127.0.0.1</code></td><td>El propio servidor. Lo que escucha aquí no es accesible desde fuera.</td></tr>
+      <tr><td><code>172.17.0.1</code></td><td>El servidor visto desde los contenedores de Docker.</td></tr>
+      <tr><td><code>10.8.0.0/24</code></td><td>La red de la VPN. <code>10.8.0.1</code> es el servidor.</td></tr>
+      <tr><td><code>0.0.0.0</code></td><td>Al escuchar: todas las interfaces. En una respuesta DNS: «no existe».</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="cap" id="ap-c">
+  <span class="mk">§ap-c§</span>
+  <h1>C. Chuleta de comandos</h1>
+  <div class="dos">
+    <div>
+      <h3>Docker</h3>
+      <pre>docker ps
+docker compose up -d
+docker compose down
+docker compose logs --tail 50
+docker compose pull
+docker image prune -f
+docker stats --no-stream</pre>
+      <h3>Firewall</h3>
+      <pre>sudo ufw status verbose
+sudo ufw status numbered
+sudo ufw delete NÚMERO</pre>
+      <h3>Red</h3>
+      <pre>ip -br -4 addr
+ip route
+sudo ss -ltnup
+dig @$SERVIDOR_IP dominio.com
+sudo nmap -sn $RED_CASA</pre>
+    </div>
+    <div>
+      <h3>WireGuard</h3>
+      <pre>sudo wg show
+sudo systemctl restart wg-quick@wg0
+sudo wg set wg0 peer "CLAVE" remove
+sudo wg-quick save wg0</pre>
+      <h3>Sistema</h3>
+      <pre>sudo apt update &amp;&amp; sudo apt full-upgrade
+df -h
+free -h
+journalctl -u ssh -n 50
+systemctl --failed</pre>
+      <h3>Copias</h3>
+      <pre>sudo /usr/local/sbin/copia-homelab
+ls -lh /mnt/copias/homelab</pre>
+      <h3>Túneles SSH desde tu PC</h3>
+      <pre>ssh -L 3000:127.0.0.1:3000 usuario@$SERVIDOR_IP
+ssh -L 5001:127.0.0.1:5001 usuario@$SERVIDOR_IP</pre>
+    </div>
+  </div>
+</section>
+
+<section class="cap" id="ap-d">
+  <span class="mk">§ap-d§</span>
+  <h1>D. Ficha de tu instalación</h1>
+  <p>Imprímela y rellénala a mano. <b>No apuntes aquí contraseñas ni tokens</b>: van en tu gestor de contraseñas.</p>
+  <table class="ficha">
+    <tbody>
+      <tr><td>IP del servidor</td><td></td></tr>
+      <tr><td>Red de casa</td><td></td></tr>
+      <tr><td>Interfaz de red</td><td></td></tr>
+      <tr><td>IP del router</td><td></td></tr>
+      <tr><td>Dominio</td><td></td></tr>
+      <tr><td>Nombre del túnel en Cloudflare</td><td></td></tr>
+      <tr><td>Equipo de Zero Trust (<code>…cloudflareaccess.com</code>)</td><td></td></tr>
+      <tr><td>Disco de copias (UUID)</td><td></td></tr>
+    </tbody>
+  </table>
+  <h2>Dispositivos de la VPN</h2>
+  <table class="ficha">
+    <thead><tr><th>IP</th><th>Dispositivo</th></tr></thead>
+    <tbody>
+      <tr><td>10.8.0.2</td><td></td></tr><tr><td>10.8.0.3</td><td></td></tr><tr><td>10.8.0.4</td><td></td></tr><tr><td>10.8.0.5</td><td></td></tr><tr><td>10.8.0.6</td><td></td></tr>
+    </tbody>
+  </table>
+  <h2>Servicios publicados</h2>
+  <table class="ficha">
+    <thead><tr><th>Subdominio</th><th>Servicio y puerto</th></tr></thead>
+    <tbody><tr><td></td><td></td></tr><tr><td></td><td></td></tr><tr><td></td><td></td></tr><tr><td></td><td></td></tr></tbody>
+  </table>
+  <p class="pie">Guía del homelab · Manual completo · Revisión 6, diciembre de 2026 · Dominio público (CC0) · github.com/AlessioGonzalez/guia-homelab</p>
+</section>
+
+</body>
+</html>

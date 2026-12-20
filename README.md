@@ -49,17 +49,55 @@ Haz los cambios en router, firewall y DNS de uno en uno y comprueba cada uno ant
 
 | Archivo | Para qué |
 |---------|----------|
+| `index.html` | Portada del sitio: presenta la guía y el manual |
+| `manual.html` | Página del manual en PDF, con vistas de sus páginas |
 | `guia-homelab.html` | La guía: una sola página, sin dependencias salvo las fuentes |
-| `index.html` | Redirige la raíz de GitHub Pages a la guía |
-| `scripts/verificar.py` | Comprueba enlaces internos, sintaxis de los comandos (`bash -n`), YAML y versiones fijas de las imágenes, sin ejecutar nada |
+| `sitio/sitio.css` | Estilos compartidos de la portada y del manual |
+| `sitio/fuentes/*.woff2` | Archivo y JetBrains Mono, alojadas en el propio sitio |
+| `sitio/paginas/pNN.webp` | Vistas de páginas reales del PDF (1, 2, 3, 6, 8, 10, 19, 27, 34, 36, 41 y 42) |
+| `sitio/img/portada.webp` | Foto de portada, generada en local |
+| `pdf/fuente.html` | Fuente HTML del manual |
+| `pdf/guia-homelab-manual.pdf` | Manual en PDF, 43 páginas |
+| `scripts/generar_pdf.py` | Genera el PDF desde `pdf/fuente.html` con Playwright y pypdf |
+| `scripts/verificar.py` | Comprueba enlaces, anclas y recursos de las páginas, sintaxis de los comandos (`bash -n`), YAML y versiones fijas de las imágenes, sin ejecutar nada |
 | `.github/workflows/verificar.yml` | Ejecuta el verificador en cada push y pull request |
 
-Para comprobar la guía en local:
+### Ver el sitio en local
+
+```bash
+python3 -m http.server   # abre http://localhost:8000
+```
+
+### Comprobar
 
 ```bash
 pip install pyyaml   # opcional, para validar el YAML
 python3 scripts/verificar.py
 ```
+
+Además de la guía, revisa `index.html`, `manual.html` y `pdf/fuente.html`: id repetidos, enlaces `#ancla`, enlaces a otros archivos del repo (con su ancla) y que cada `src`, hoja de estilo, precarga, descarga y `url(...)` de `sitio/sitio.css` apunte a un archivo que existe.
+
+### Regenerar el PDF
+
+```bash
+pip install playwright pypdf && playwright install chromium
+python3 scripts/generar_pdf.py
+```
+
+Si ya tienes un Chromium descargado, indícalo con la variable `CHROMIUM`. El script lee `pdf/fuente.html`, calcula en qué página cae cada capítulo, rellena el índice y escribe `pdf/guia-homelab-manual.pdf` con sus marcadores.
+
+### Regenerar las vistas de páginas
+
+Se renderizan desde el PDF con pypdfium2 y pillow (anchura máxima 900 px, calidad 82):
+
+```bash
+uv run --with pypdfium2 --with pillow python3 -c "import pypdfium2 as p; d=p.PdfDocument('pdf/guia-homelab-manual.pdf'); [(lambda i: (lambda im: (im.thumbnail((900,99999)), im.save(f'sitio/paginas/p{i:02d}.webp','WEBP',quality=82)))(d[i-1].render(scale=2).to_pil()))(i) for i in (1,2,3,6,8,10,19,27,34,36,41,42)]"
+```
+
+## Créditos
+
+- **Fuentes.** Archivo y JetBrains Mono, con licencia SIL Open Font License 1.1 (OFL). Se sirven desde `sitio/fuentes/`.
+- **Foto de portada.** Generada en local con PouchComfy (SDXL); no procede de ningún banco de imágenes.
 
 ## Contribuir
 
@@ -68,6 +106,7 @@ python3 scripts/verificar.py
 ## Revisiones
 
 - **6 (diciembre de 2026).** SSH solo con clave y actualizaciones automáticas; instalación de Docker y Dockge con sus comandos; reglas de UFW para SSH por la VPN; token del túnel sin pasar por el historial; DNS dinámico para la VPN; nueva fase 7 de copias y mantenimiento; alternativas con CG-NAT; formulario de datos, progreso y estilo de impresión; verificador automático.
+- **6, web y manual.** Portada nueva y página del manual con vistas de sus páginas; manual en PDF de 43 páginas generado desde `pdf/fuente.html`; fuentes alojadas en el sitio; el verificador revisa también enlaces, anclas y recursos de las páginas nuevas.
 - **5 (diciembre de 2026).** Primera versión pública.
 
 ## Licencia

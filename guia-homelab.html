@@ -39,6 +39,8 @@ h3{font-size:22px;margin:28px 0 8px}
 p{margin:10px 0}
 .lede{font-size:18px;max-width:760px;margin-top:16px}
 .meta{color:var(--mute);font-size:14px}
+.volver{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 18px;font-size:15px}
+.volver a{display:inline-flex;align-items:center;min-height:44px}
 a{color:var(--link)}
 .top{border-bottom:1px solid var(--rule);position:relative}
 .top::before{content:"";position:absolute;inset:0 0 auto;height:10px;background:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px 10px),repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 100px);background-size:auto 6px,auto 10px;background-repeat:repeat-x;opacity:.7}
@@ -129,6 +131,7 @@ a{color:inherit}}
   <div class="wrap">
     <div class="head">
     <div>
+    <p class="volver"><a href="./">Inicio</a><a href="manual.html">Manual completo en PDF</a></p>
     <h1>Monta tu servidor de casa: DNS con bloqueo, webs privadas y VPN propia</h1>
     <p class="lede">Un portátil viejo con Debian basta para filtrar publicidad y rastreadores en toda la casa, publicar tus servicios con login y doble factor sin abrir puertos web, y entrar en tu red desde cualquier sitio. El router solo abre un puerto: UDP 51820, para la VPN.</p>
     <p class="meta">Guía basada en una instalación real, probada en un Ryzen 3 con 5,6 GiB de RAM. Los comandos usan dos variables, <code>SERVIDOR_IP</code> y <code>RED_CASA</code>, que defines en «Antes de empezar»; y <code>tudominio.com</code> es un ejemplo: cámbialo por tu dominio.</p>
@@ -679,7 +682,7 @@ docker image prune -f</pre></div>
 </main>
 
 <footer class="band">
-  <div class="wrap">Escrita a partir de una instalación real (diciembre de 2026). Fija siempre las versiones de las imágenes y comprueba cada paso antes de pasar al siguiente. ¿Un error o una mejora? <a href="https://github.com/AlessioGonzalez/guia-homelab/issues">Ábrelo en GitHub</a>. Dominio público (<a href="https://github.com/AlessioGonzalez/guia-homelab/blob/main/LICENSE">CC0</a>).</div>
+  <div class="wrap">Escrita a partir de una instalación real (diciembre de 2026). Fija siempre las versiones de las imágenes y comprueba cada paso antes de pasar al siguiente. ¿Un error o una mejora? <a href="https://github.com/AlessioGonzalez/guia-homelab/issues">Ábrelo en GitHub</a>. Todo explicado línea a línea en el <a href="manual.html">manual en PDF</a>. Dominio público (<a href="https://github.com/AlessioGonzalez/guia-homelab/blob/main/LICENSE">CC0</a>).</div>
 </footer>
 
 <script>
