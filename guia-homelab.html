@@ -3,7 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Guía del homelab</title>
+<title>Guía del homelab: DNS con bloqueo, webs privadas y VPN propia con Debian</title>
+<meta name="description" content="Guía paso a paso para convertir un PC viejo con Debian en el servidor de casa: AdGuard Home para bloquear anuncios, Cloudflare Tunnel y Access para webs privadas con doble factor, y VPN WireGuard con un solo puerto abierto.">
+<meta name="theme-color" content="#0f3a66">
+<link rel="canonical" href="https://alessiogonzalez.github.io/guia-homelab/guia-homelab.html">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Monta tu servidor de casa: DNS con bloqueo, webs privadas y VPN propia">
+<meta property="og:description" content="Siete fases, de la base al mantenimiento, con comandos probados en una instalación real con Debian 13.">
+<meta property="og:url" content="https://alessiogonzalez.github.io/guia-homelab/guia-homelab.html">
+<meta property="og:image" content="https://alessiogonzalez.github.io/guia-homelab/docs/portada.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230f3a66'/%3E%3Cpath d='M6 16 16 7l10 9v10H6z' fill='none' stroke='%23eef4ff' stroke-width='2'/%3E%3Ccircle cx='16' cy='19' r='3' fill='%23ff8f7a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=IBM+Plex+Sans:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
@@ -80,6 +91,29 @@ footer{color:var(--mute);font-size:14px}
 @media(max-width:860px){.head{grid-template-columns:minmax(0,1fr)}.cajetin{max-width:420px}}
 @media(max-width:700px){.phase{grid-template-columns:minmax(0,1fr)}.side{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.side b{width:52px;height:52px;font-size:30px}.side span,.side span:first-of-type{margin:0}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:13px}}
+.skip{position:absolute;left:8px;top:-60px;z-index:10;background:var(--ink);color:var(--bg);padding:10px 14px;font-weight:600}
+.skip:focus{top:8px}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px 20px;margin:16px 0;padding:16px;border:1.5px solid var(--line)}
+.datos label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.datos input{font:14px "JetBrains Mono",ui-monospace,monospace;background:var(--deep);color:var(--ink);border:1px solid var(--rule);padding:10px 12px;min-height:44px}
+.datos input:focus{border-color:var(--red);outline:0}
+.datos .row{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:14px;color:var(--mute)}
+.btn{font:600 14px "IBM Plex Sans",sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--rule);padding:8px 14px;min-height:44px;cursor:pointer}
+.btn:hover,.btn:focus-visible{border-color:var(--red);color:var(--red)}
+.v{background:rgba(255,143,122,.16);outline:1px dashed rgba(255,143,122,.5)}
+.check label{display:flex;gap:10px;align-items:center;margin-top:10px;cursor:pointer;color:var(--mute);font-size:14px}
+.check input{width:20px;height:20px;accent-color:var(--red)}
+.check.ok{border-style:solid;border-color:var(--link)}
+nav.scroll a.ok::after{content:" ✓";color:var(--link)}
+.progreso{font-size:14px;color:var(--mute);margin-left:auto;flex:none;align-self:center;padding-inline:8px}
+details.mas{margin:14px 0;border:1px solid var(--rule);padding:0 16px}
+details.mas summary{cursor:pointer;padding:12px 0;font-weight:600;min-height:44px}
+@media print{
+:root{color-scheme:light;--bg:#fff;--deep:#f4f7fb;--ink:#111;--mute:#444;--line:#0f3a66;--rule:#c6d3e4;--red:#b3261e;--link:#0f3a66}
+nav.scroll,.cmd button,.datos,.skip,.check label{display:none!important}
+.band{padding-block:18px}section.band{break-inside:auto}.cmd pre{white-space:pre-wrap}.plan svg{min-width:0!important}
+a{color:inherit}}
 @media(prefers-reduced-motion:no-preference){
 .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.2s ease-out forwards}
 .draw.late{animation-delay:.7s;animation-duration:1s}
@@ -87,9 +121,9 @@ footer{color:var(--mute);font-size:14px}
 .flow{stroke-dasharray:6 6;animation:run 1.6s linear infinite}
 @keyframes run{to{stroke-dashoffset:-24}}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<a class="skip" href="#antes">Saltar al contenido</a>
 
 <header class="band top">
   <div class="wrap">
@@ -102,8 +136,8 @@ footer{color:var(--mute);font-size:14px}
     <dl class="cajetin" aria-label="Datos del plano">
       <dt>Proyecto</dt><dd>Servidor de casa</dd>
       <dt>Plano</dt><dd>Red y accesos</dd>
-      <dt>Fases</dt><dd>6, de la base a la red</dd>
-      <dt>Revisión</dt><dd>5, diciembre de 2026</dd>
+      <dt>Fases</dt><dd>7, de la base a las copias</dd>
+      <dt>Revisión</dt><dd>6, diciembre de 2026</dd>
       <dt>Escala</dt><dd>Sin escala</dd>
     </dl>
     </div>
@@ -175,13 +209,17 @@ footer{color:var(--mute);font-size:14px}
   <a href="#vpn">4. VPN</a>
   <a href="#panel">5. Panel propio</a>
   <a href="#red">6. Red</a>
+  <a href="#copias">7. Copias</a>
   <a href="#errores">Errores reales</a>
   <a href="#limites">Límites</a>
+  <span class="progreso" id="progreso" aria-live="polite"></span>
 </nav>
+
+<main>
 
 <section class="band" id="antes">
   <div class="wrap">
-    <h2>Antes de empezar: comprueba estas cuatro cosas</h2>
+    <h2>Antes de empezar: comprueba estas cinco cosas</h2>
     <div class="scroll" style="margin-top:16px">
       <table class="stack">
         <thead><tr><th>Qué</th><th>Mínimo</th><th>Cómo comprobarlo</th></tr></thead>
@@ -196,7 +234,16 @@ footer{color:var(--mute);font-size:14px}
     </div>
     <div class="warn"><strong>Regla de oro:</strong> cada cambio en router, firewall o DNS, de uno en uno y comprobado antes del siguiente. Así, si algo se rompe, sabes qué fue y lo deshaces.</div>
     <h3>Tus datos</h3>
-    <p>Averigua la IP del servidor con <code>ip -br -4 addr</code> y la red de tu casa con <code>ip route</code> (la línea que acaba en <code>.0/24</code>). Pega estas dos líneas, ya con tus valores, en cada terminal nueva antes de los comandos de la guía; si las dejas sin cambiar, los comandos fallan a propósito.</p>
+    <p>Averigua la IP del servidor y el nombre de su interfaz con <code>ip -br -4 addr</code>, y la red de tu casa con <code>ip route</code> (la línea que acaba en <code>.0/24</code>). Escríbelos aquí y la guía cambia los ejemplos por tus valores en todos los comandos. Se guardan solo en este navegador.</p>
+    <form class="datos" id="datos" autocomplete="off" onsubmit="return false">
+      <label>IP del servidor<input name="ip" placeholder="ip-de-tu-servidor" inputmode="decimal" spellcheck="false"></label>
+      <label>Red de casa<input name="red" placeholder="red-de-tu-casa/24" spellcheck="false"></label>
+      <label>Interfaz de red<input name="iface" placeholder="wlp1s0" spellcheck="false"></label>
+      <label>Tu dominio<input name="dominio" placeholder="tudominio.com" spellcheck="false"></label>
+      <label>Usuario del servidor<input name="usuario" placeholder="usuario" spellcheck="false"></label>
+      <div class="row"><button type="button" class="btn" id="borrar">Borrar mis datos</button><span>Los valores cambiados se marcan <span class="v">así</span>.</span></div>
+    </form>
+    <p>Pega estas dos líneas en cada terminal nueva antes de los comandos de la guía. Si las dejas con los valores de ejemplo, los comandos fallan a propósito.</p>
     <div class="cmd"><pre>SERVIDOR_IP=ip-de-tu-servidor
 RED_CASA=red-de-tu-casa/24</pre></div>
   </div>
@@ -216,13 +263,56 @@ sudo ufw default deny incoming
 sudo ufw default allow outgoing
 sudo ufw allow from $RED_CASA to any port 22 proto tcp
 sudo ufw enable</pre></div></li>
-        <li>Instala Docker con el repositorio oficial, siguiendo <a href="https://docs.docker.com/engine/install/debian/">docs.docker.com/engine/install/debian</a>. Luego añade tu usuario al grupo: <code>sudo usermod -aG docker $USER</code> y vuelve a entrar.</li>
-        <li>Crea la carpeta de stacks e instala <a href="https://github.com/louislam/dockge">Dockge</a>, un panel ligero para gestionar los <code>compose.yaml</code>:
-          <div class="cmd"><pre>sudo mkdir -p /opt/stacks /opt/dockge</pre></div>
-          En cada servicio pon siempre <code>mem_limit</code>. Con poca RAM, un contenedor sin límite puede tumbar a todos los demás.</li>
+        <li>Entra por SSH con clave, no con contraseña. Desde tu PC copia tu clave al servidor (si no tienes, créala antes con <code>ssh-keygen -t ed25519</code>):
+          <div class="cmd"><pre># desde tu PC:
+ssh-copy-id usuario@$SERVIDOR_IP</pre></div>
+          Comprueba que entras sin que te pida la contraseña y, <b>solo entonces</b>, desactívala en el servidor:
+          <div class="cmd"><pre>printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin no\n' | sudo tee /etc/ssh/sshd_config.d/90-solo-claves.conf
+sudo sshd -t && sudo systemctl reload ssh</pre></div>
+          Deja abierta la sesión actual y prueba a entrar desde otra terminal antes de cerrarla.</li>
+        <li>Activa las actualizaciones de seguridad automáticas:
+          <div class="cmd"><pre>sudo apt install -y unattended-upgrades
+sudo dpkg-reconfigure -plow unattended-upgrades</pre></div></li>
+        <li>Instala Docker desde el repositorio oficial (<a href="https://docs.docker.com/engine/install/debian/">docs.docker.com/engine/install/debian</a>), no el paquete <code>docker.io</code> de Debian:
+          <div class="cmd"><pre>sudo apt install -y ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+sudo tee /etc/apt/sources.list.d/docker.sources &lt;&lt;EOF
+Types: deb
+URIs: https://download.docker.com/linux/debian
+Suites: $(. /etc/os-release && echo "$VERSION_CODENAME")
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+sudo apt update
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo usermod -aG docker $USER</pre></div>
+          Cierra la sesión y vuelve a entrar para que el grupo <code>docker</code> tenga efecto. Estar en ese grupo equivale a ser root: no añadas a nadie más.</li>
+        <li>Crea la carpeta de stacks e instala <a href="https://github.com/louislam/dockge">Dockge</a>, un panel ligero para gestionar los <code>compose.yaml</code>. Crea <code>/opt/dockge/compose.yaml</code>:
+          <div class="cmd"><pre>sudo mkdir -p /opt/stacks /opt/dockge
+sudo tee /opt/dockge/compose.yaml &lt;&lt;'EOF'
+services:
+  dockge:
+    image: louislam/dockge:1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5001:5001"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./data:/app/data
+      - /opt/stacks:/opt/stacks
+    environment:
+      - DOCKGE_STACKS_DIR=/opt/stacks
+    mem_limit: 256m
+EOF
+cd /opt/dockge && docker compose up -d</pre></div>
+          Dockge tiene el socket de Docker, es decir, control total del servidor. Por eso escucha solo en <code>127.0.0.1</code>: ábrelo desde tu PC con <code>ssh -L 5001:127.0.0.1:5001 usuario@$SERVIDOR_IP</code> y <code>http://localhost:5001</code>.</li>
+        <li>En cada servicio pon siempre <code>mem_limit</code> y una versión fija de la imagen. Con poca RAM, un contenedor sin límite puede tumbar a todos los demás.</li>
       </ol>
       <div class="warn"><strong>Docker se salta UFW.</strong> Un puerto publicado como <code>"8080:80"</code> queda abierto aunque UFW diga lo contrario. Publica siempre con IP: <code>"127.0.0.1:8080:80"</code> si solo lo usa el propio servidor.</div>
-      <div class="check"><strong>Comprueba:</strong> <code>sudo ufw status verbose</code> muestra <code>deny (incoming)</code> y <code>docker run --rm hello-world</code> funciona.</div>
+      <div class="check"><strong>Comprueba:</strong> <code>sudo ufw status verbose</code> muestra <code>deny (incoming)</code>, <code>docker run --rm hello-world</code> funciona y <code>ssh -o PubkeyAuthentication=no usuario@$SERVIDOR_IP</code> es rechazado con <code>Permission denied (publickey)</code>.</div>
     </div>
   </div>
 </section>
@@ -235,7 +325,7 @@ sudo ufw enable</pre></div></li>
       <p class="why">Cada dispositivo pregunta al DNS antes de conectarse. Si AdGuard contesta «no existe» a los dominios de publicidad, el anuncio no llega a cargarse.</p>
       <ol class="steps">
         <li>Comprueba que nada usa ya el puerto 53: <code>sudo ss -lunp | grep ':53 '</code> no debe mostrar nada.</li>
-        <li>Crea <code>/opt/stacks/adguard/compose.yaml</code>:
+        <li>Crea la carpeta con <code>sudo mkdir -p /opt/stacks/adguard</code> y dentro <code>compose.yaml</code>:
           <div class="cmd"><pre>services:
   adguardhome:
     image: adguard/adguardhome:v0.107.79
@@ -249,7 +339,10 @@ sudo ufw enable</pre></div></li>
       - ./work:/opt/adguardhome/work
       - ./conf:/opt/adguardhome/conf
     mem_limit: 256m</pre></div>
-          Fija la versión: elige la última estable en Docker Hub. <code>latest</code> puede cambiar sin aviso.</li>
+          Fija la versión: elige la última estable en Docker Hub. <code>latest</code> puede cambiar sin aviso.
+          <details class="mas"><summary>¿Por qué el puerto 53 no lleva IP delante?</summary>
+            <p>Es la única excepción a «publica siempre con IP». Si lo atas a la IP del servidor y esa IP llega tarde al arrancar (pasa con Wi-Fi), Docker no puede abrir el puerto y te quedas sin DNS en toda la casa. Abierto en todas las interfaces no es un riesgo mientras <b>nunca reenvíes el puerto 53 en el router</b>: un DNS abierto a Internet se usa para ataques de amplificación.</p>
+          </details></li>
         <li>Arranca y abre el asistente desde tu PC por un túnel SSH, así el panel nunca se expone a la red:
           <div class="cmd"><pre>cd /opt/stacks/adguard && docker compose up -d
 # desde tu PC:
@@ -259,7 +352,7 @@ ssh -L 3000:127.0.0.1:3000 usuario@$SERVIDOR_IP
         <li>En Ajustes → DNS, pon servidores de subida cifrados (DoH):
           <div class="cmd"><pre>https://dns.quad9.net/dns-query
 https://dns.cloudflare.com/dns-query</pre></div>
-          El cifrado importa: algunos routers de operadora interceptan el DNS normal que sale a Internet.</li>
+          El cifrado importa: algunos routers de operadora interceptan el DNS normal que sale a Internet. En la misma página, en <i>Servidores DNS inversos privados</i>, pon la IP del router: así AdGuard y <code>nmap</code> ven el nombre de cada aparato de casa.</li>
         <li>Pon la IP del servidor como DNS en cada dispositivo, o en el DHCP del router si lo permite. Sin DNS secundario: si añades uno público, el dispositivo lo usará para saltarse el filtro.
           <ul>
             <li><b>Samsung (Tizen):</b> Ajustes → General → Red → Estado de red → Ajustes IP → DNS manual.</li>
@@ -268,7 +361,7 @@ https://dns.cloudflare.com/dns-query</pre></div>
           Al pasar a IP manual, la tele pide también IP y puerta de enlace: usa una IP libre de tu red, el router como puerta de enlace y resérvala en el router.</li>
         <li>Añade la lista para Smart TV: Filtros → Listas de bloqueo DNS → Añadir lista → Elegir de la lista → <b>Smart-TV Blocklist</b>. Corta la publicidad del menú y la telemetría de Samsung, LG y otras marcas.</li>
       </ol>
-      <div class="check"><strong>Comprueba:</strong> <code>dig @$SERVIDOR_IP doubleclick.net</code> y <code>dig @$SERVIDOR_IP samsungads.com</code> devuelven <code>0.0.0.0</code>, y en el registro de consultas de AdGuard aparecen tus dispositivos.</div>
+      <div class="check"><strong>Comprueba:</strong> instala <code>dig</code> con <code>sudo apt install -y bind9-dnsutils</code>. <code>dig @$SERVIDOR_IP doubleclick.net</code> y <code>dig @$SERVIDOR_IP samsungads.com</code> devuelven <code>0.0.0.0</code>, y en el registro de consultas de AdGuard aparecen tus dispositivos.</div>
     </div>
   </div>
 </section>
@@ -281,9 +374,12 @@ https://dns.cloudflare.com/dns-query</pre></div>
       <p class="why"><code>cloudflared</code> abre una conexión saliente hacia Cloudflare. Las visitas entran por ahí, después de pasar el login de Access. El router no abre nada.</p>
       <ol class="steps">
         <li>En Cloudflare Zero Trust → Networks → Tunnels → <i>Create a tunnel</i> → tipo <i>cloudflared</i>. Copia el token.</li>
-        <li>Guarda el token en <code>/opt/stacks/cloudflared/.env</code> con permisos 600, nunca en el compose:
-          <div class="cmd"><pre>echo 'TUNNEL_TOKEN=pega-aquí-el-token' | sudo tee /opt/stacks/cloudflared/.env >/dev/null
-sudo chmod 600 /opt/stacks/cloudflared/.env</pre></div></li>
+        <li>Guarda el token en <code>/opt/stacks/cloudflared/.env</code> con permisos 600, nunca en el compose. El comando lo pide sin mostrarlo, así no queda en el historial de la terminal:
+          <div class="cmd"><pre>sudo install -d -m 755 /opt/stacks/cloudflared
+sudo install -m 600 /dev/null /opt/stacks/cloudflared/.env
+read -rsp 'Token del túnel: ' T; echo
+printf 'TUNNEL_TOKEN=%s\n' "$T" | sudo tee /opt/stacks/cloudflared/.env >/dev/null; unset T</pre></div>
+          Si el token se filtra, cualquiera puede conectar su propio servidor a tu túnel: en ese caso, rótalo en el panel del túnel (<i>Refresh token</i>).</li>
         <li>Crea <code>/opt/stacks/cloudflared/compose.yaml</code>:
           <div class="cmd"><pre>services:
   cloudflared:
@@ -292,7 +388,11 @@ sudo chmod 600 /opt/stacks/cloudflared/.env</pre></div></li>
     command: tunnel --no-autoupdate run
     env_file: .env
     mem_limit: 128m</pre></div></li>
-        <li>En el túnel → <i>Public Hostname</i>: <code>app.tudominio.com</code> → <code>http://172.17.0.1:8090</code>. Esa es la IP del puente de Docker. Haz que tu servicio escuche solo ahí, nunca en <code>0.0.0.0</code>.</li>
+        <li>Arranca con <code>cd /opt/stacks/cloudflared && docker compose up -d</code>. En el panel, el túnel pasa a <i>Healthy</i>.</li>
+        <li>En el túnel → <i>Public Hostname</i>: <code>app.tudominio.com</code> → <code>http://172.17.0.1:8090</code>. Esa es la IP del host en el puente de Docker. Publica el contenedor del servicio solo ahí (<code>"172.17.0.1:8090:80"</code>), nunca en <code>0.0.0.0</code>: así lo alcanza el túnel pero no la red de casa.
+          <details class="mas"><summary>Si el servicio no va en Docker sino directamente en el servidor</summary>
+            <p>Entonces el tráfico del túnel entra por INPUT y UFW lo corta. Haz que el servicio escuche en <code>172.17.0.1</code> y abre solo ese puerto a las redes de Docker: <code>sudo ufw allow in from 172.16.0.0/12 to 172.17.0.1 port 8090 proto tcp</code>.</p>
+          </details></li>
         <li>Protege cada hostname con Access → Applications → <i>Self-hosted</i>. Política <i>Allow</i> solo para tu email, con método <i>One-time PIN</i>.</li>
         <li>Activa el doble factor <b>en este orden</b>:
           <ol>
@@ -330,11 +430,12 @@ echo 'net.ipv4.ip_forward = 1' | sudo tee /etc/sysctl.d/90-wireguard.conf
 sudo sysctl -p /etc/sysctl.d/90-wireguard.conf
 sudo systemctl enable --now wg-quick@wg0</pre></div>
           El <code>MASQUERADE</code> es necesario porque el router no conoce la red 10.8.0.0/24 y no sabría devolver las respuestas.</li>
-        <li>Abre el firewall. Son tres reglas, y la tercera es la que se suele olvidar:
+        <li>Abre el firewall. Son cuatro reglas, y las dos últimas son las que se suelen olvidar:
           <div class="cmd"><pre>sudo ufw allow 51820/udp
 sudo ufw route allow in on wg0 out on wlp1s0 to $RED_CASA
-sudo ufw allow in on wg0 to $SERVIDOR_IP port 443 proto tcp</pre></div>
-          La segunda deja pasar la VPN a los dispositivos de casa. La tercera deja llegar al propio servidor, porque ese tráfico no se reenvía: entra directamente.</li>
+sudo ufw allow in on wg0 to $SERVIDOR_IP port 443 proto tcp
+sudo ufw allow in on wg0 to $SERVIDOR_IP port 22 proto tcp</pre></div>
+          La segunda deja pasar la VPN a los dispositivos de casa. La tercera y la cuarta dejan llegar al propio servidor (HTTPS y SSH), porque ese tráfico no se reenvía: entra directamente, con una IP <code>10.8.0.x</code> que la regla de SSH de la fase 1 no incluye. El DNS no necesita regla: el puerto 53 lo publica Docker, que se salta UFW.</li>
         <li>En el router, crea una redirección de puertos: <b>UDP 51820 → la IP del servidor</b>. Si el router pide elegir un dispositivo y el servidor no aparece, usa la opción de introducir la IP a mano.</li>
         <li>En Cloudflare DNS, crea un registro <b>A</b> <code>vpn.tudominio.com</code> con tu IP pública y la nube <b>gris</b> (sin proxy): el proxy de Cloudflare no transporta UDP. Esa IP queda visible en el registro; con una VPN directa es inevitable.</li>
         <li>Crea un dispositivo. La clave privada del móvil no debe guardarse en el servidor:
@@ -356,7 +457,34 @@ PersistentKeepalive = 25
 EOF
 qrencode -t ansiutf8 &lt; movil.conf
 shred -u movil.key movil.conf</pre></div>
-          Escanea el QR con la app WireGuard. <code>AllowedIPs</code> solo con tus redes hace un túnel dividido: tu casa va por la VPN y el resto de Internet sale normal.</li>
+          Escanea el QR con la app WireGuard. <code>AllowedIPs</code> solo con tus redes hace un túnel dividido: tu casa va por la VPN y el resto de Internet sale normal.
+          <details class="mas"><summary>Más dispositivos, y cómo quitar uno</summary>
+            <p>Repite el paso con otro nombre de archivo y la siguiente IP libre: <code>10.8.0.3/32</code>, <code>10.8.0.4/32</code>… Apunta qué IP es de quién. Para quitar un dispositivo perdido, busca su clave pública con <code>sudo wg show wg0</code> y bórrala:</p>
+            <div class="cmd"><pre>sudo wg set wg0 peer "CLAVE_PUBLICA_DEL_DISPOSITIVO" remove
+sudo wg-quick save wg0</pre></div>
+          </details></li>
+        <li>Si tu IP pública cambia (lo normal en casa), mantén el registro <code>vpn</code> al día con <a href="https://github.com/favonia/cloudflare-ddns">cloudflare-ddns</a>. Crea en Cloudflare → My Profile → API Tokens un token con plantilla <i>Edit zone DNS</i>, limitado a tu dominio, y guárdalo igual que el del túnel:
+          <div class="cmd"><pre>sudo install -d -m 755 /opt/stacks/ddns
+sudo install -m 600 /dev/null /opt/stacks/ddns/.env
+read -rsp 'Token de la API: ' T; echo
+printf 'CLOUDFLARE_API_TOKEN=%s\n' "$T" | sudo tee /opt/stacks/ddns/.env >/dev/null; unset T</pre></div>
+          Y <code>/opt/stacks/ddns/compose.yaml</code>:
+          <div class="cmd"><pre>services:
+  ddns:
+    image: favonia/cloudflare-ddns:1
+    restart: unless-stopped
+    network_mode: host
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [all]
+    security_opt: [no-new-privileges:true]
+    env_file: .env
+    environment:
+      - DOMAINS=vpn.tudominio.com
+      - PROXIED=false
+      - IP6_PROVIDER=none
+    mem_limit: 64m</pre></div>
+          Cambia <code>:1</code> por la versión exacta que veas en Docker Hub. El token solo puede editar el DNS de ese dominio: si se filtra, no da acceso a la cuenta.</li>
       </ol>
       <div class="check"><strong>Comprueba:</strong> con los datos móviles y la VPN activa, abre en el navegador <code>https://</code> seguido de la IP del servidor. En el servidor, <code>sudo wg show</code> debe mostrar <code>latest handshake</code> hace unos segundos.</div>
     </div>
@@ -454,6 +582,54 @@ sudo nmap -sn $RED_CASA</pre></div>
   </div>
 </section>
 
+<section class="band" id="copias">
+  <div class="wrap phase">
+    <div class="side"><b>7</b><span>Copias y mantenimiento</span><span>30 minutos</span></div>
+    <div class="col">
+      <h2>Copias: que un disco roto no te cueste la configuración</h2>
+      <p class="why">Todo lo que has montado cabe en tres carpetas. Si las copias fuera del servidor, reinstalar es cuestión de una tarde. Una copia en el mismo disco no sirve cuando el disco falla.</p>
+      <ol class="steps">
+        <li>Esto es lo que hay que guardar:
+          <div class="scroll">
+            <table class="stack">
+              <thead><tr><th>Carpeta</th><th>Qué contiene</th></tr></thead>
+              <tbody>
+                <tr><td><code>/opt/stacks</code></td><td>Cada <code>compose.yaml</code>, sus <code>.env</code> con tokens y los datos de cada servicio</td></tr>
+                <tr><td><code>/opt/dockge</code></td><td>El panel de stacks</td></tr>
+                <tr><td><code>/etc/wireguard</code></td><td>La clave privada del servidor y la lista de dispositivos</td></tr>
+                <tr><td><code>/etc/ufw</code></td><td>Las reglas del firewall</td></tr>
+              </tbody>
+            </table>
+          </div></li>
+        <li>Crea el script <code>/usr/local/sbin/copia-homelab</code>. Guarda las 7 últimas copias en un disco USB montado en <code>/mnt/copias</code>:
+          <div class="cmd"><pre>sudo tee /usr/local/sbin/copia-homelab &lt;&lt;'EOF'
+#!/bin/sh
+set -eu
+DESTINO=/mnt/copias/homelab
+mountpoint -q /mnt/copias || { echo "El disco de copias no está montado" >&2; exit 1; }
+mkdir -p "$DESTINO"
+umask 077
+tar -czf "$DESTINO/homelab-$(date +%F).tar.gz" /opt/stacks /opt/dockge /etc/wireguard /etc/ufw
+ls -1t "$DESTINO"/homelab-*.tar.gz | tail -n +8 | xargs -r rm --
+EOF
+sudo chmod 700 /usr/local/sbin/copia-homelab
+echo '30 3 * * * root /usr/local/sbin/copia-homelab' | sudo tee /etc/cron.d/copia-homelab</pre></div>
+          La copia lleva tokens y claves privadas: guárdala cifrada si el disco sale de casa. Las bases de datos (por ejemplo, la de Nextcloud o Immich) se copian mejor con su propio volcado que en caliente con <code>tar</code>.</li>
+        <li>Prueba a restaurar una vez, en otra carpeta, antes de necesitarlo:
+          <div class="cmd"><pre>mkdir -p /tmp/prueba && sudo tar -xzf /mnt/copias/homelab/homelab-$(date +%F).tar.gz -C /tmp/prueba
+sudo ls /tmp/prueba/opt/stacks
+sudo rm -rf /tmp/prueba</pre></div></li>
+        <li>Para actualizar un servicio, cambia la versión en su <code>compose.yaml</code>, lee las notas de la versión y recrea solo ese stack:
+          <div class="cmd"><pre>cd /opt/stacks/adguard
+docker compose pull && docker compose up -d
+docker image prune -f</pre></div>
+          Una versión cada vez, con copia del día hecha. Si algo falla, vuelve a poner la versión anterior y repite.</li>
+      </ol>
+      <div class="check"><strong>Comprueba:</strong> <code>sudo /usr/local/sbin/copia-homelab && ls -lh /mnt/copias/homelab</code> muestra el archivo de hoy, y la restauración de prueba enseña tus stacks.</div>
+    </div>
+  </div>
+</section>
+
 <section class="band" id="errores">
   <div class="wrap">
     <h2>Errores que nos pasaron y cómo se arreglaron</h2>
@@ -468,6 +644,8 @@ sudo nmap -sn $RED_CASA</pre></div>
           <tr><td>El panel en vivo se queda en «reconectando» aunque la página carga</td><td>El navegador aceptó el certificado como excepción, pero no confía en él para el WebSocket</td><td>Importar la CA local de Caddy en el navegador (Autoridades) y borrar la excepción antigua</td></tr>
           <tr><td>Un comando pegado falla con <code>^[[200~</code></td><td>La terminal añade marcas de «pegado entre corchetes»</td><td>Pegar en una terminal recién abierta o escribirlo a mano</td></tr>
           <tr><td>Un servicio es accesible desde la red aunque UFW lo bloquea</td><td>Docker publica los puertos con sus propias reglas de iptables</td><td>Publicar con IP: <code>127.0.0.1:puerto</code></td></tr>
+          <tr><td>Con la VPN, SSH al servidor se queda colgado</td><td>La regla de SSH solo admite la red de casa, y la VPN llega con IP <code>10.8.0.x</code></td><td><code>ufw allow in on wg0 to $SERVIDOR_IP port 22 proto tcp</code></td></tr>
+          <tr><td>AdGuard no arranca: <code>address already in use</code> en el 53</td><td>Otro resolvedor local ocupa el puerto, normalmente <code>systemd-resolved</code></td><td>Mirar quién es con <code>sudo ss -lunp | grep ':53 '</code>; si es resolved, poner <code>DNSStubListener=no</code> en <code>/etc/systemd/resolved.conf</code> y reiniciarlo</td></tr>
           <tr><td>Un resolvedor recursivo (Unbound) no aporta privacidad</td><td>El router intercepta el puerto 53 hacia Internet</td><td>AdGuard con subida cifrada DoH</td></tr>
         </tbody>
       </table>
@@ -482,23 +660,49 @@ sudo nmap -sn $RED_CASA</pre></div>
       <ul>
         <li><b>No quita los anuncios de YouTube, Prime Video ni Pluto TV.</b> Vienen del mismo servidor que el vídeo, y bloquearlos por DNS rompería el vídeo.</li>
         <li><b>No cubre dispositivos con DNS fijo de fábrica.</b> Algunas teles preguntan a 8.8.8.8 directamente; si el router intercepta ese tráfico, AdGuard no lo ve.</li>
-        <li><b>La VPN deja de conectar si cambia tu IP pública</b> hasta que actualices el registro <code>vpn</code>, a mano o con un script DDNS.</li>
+        <li><b>La VPN depende de que el registro <code>vpn</code> esté al día.</b> Sin el DDNS de la fase 4, deja de conectar cuando cambia tu IP pública.</li>
         <li><b>El firewall del servidor no es el de la casa.</b> UFW protege el servidor; los demás dispositivos dependen del router.</li>
+        <li><b>Si el servidor se apaga, la casa se queda sin DNS.</b> Apunta la IP del router para ponerla a mano como DNS mientras lo arreglas.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Si tu operador usa CG-NAT</h2>
+      <p>Sin IP pública propia no puedes recibir conexiones, así que la fase 4 no funciona tal cual. Tienes tres salidas:</p>
+      <ul>
+        <li><b>Pedir IP pública al operador.</b> Muchos la dan gratis si la pides por teléfono.</li>
+        <li><b>Una VPN en malla</b> como Tailscale, o Headscale si quieres el servidor de control en casa. Conecta sin abrir puertos.</li>
+        <li><b>Cloudflare para todo lo web</b> (fase 3), que funciona igual con CG-NAT porque la conexión sale del servidor.</li>
       </ul>
     </div>
   </div>
 </section>
+</main>
 
 <footer class="band">
-  <div class="wrap">Escrita a partir de una instalación real (diciembre de 2026). Fija siempre las versiones de las imágenes y comprueba cada paso antes de pasar al siguiente.</div>
+  <div class="wrap">Escrita a partir de una instalación real (diciembre de 2026). Fija siempre las versiones de las imágenes y comprueba cada paso antes de pasar al siguiente. ¿Un error o una mejora? <a href="https://github.com/AlessioGonzalez/guia-homelab/issues">Ábrelo en GitHub</a>. Dominio público (<a href="https://github.com/AlessioGonzalez/guia-homelab/blob/main/LICENSE">CC0</a>).</div>
 </footer>
 
 <script>
 {
+  const store = {
+    get(k, d) { try { return JSON.parse(localStorage.getItem('guia-homelab:' + k)) ?? d } catch { return d } },
+    set(k, v) { try { localStorage.setItem('guia-homelab:' + k, JSON.stringify(v)) } catch {} },
+    del(k) { try { localStorage.removeItem('guia-homelab:' + k) } catch {} }
+  };
+
+  // Etiquetas de columna para las tablas apiladas en móvil
+  for (const c of document.querySelectorAll('.stack td')) {
+    let i = 0, p = c;
+    while ((p = p.previousElementSibling)) i += p.colSpan;
+    c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || '';
+  }
+
+  // Botones «Copiar»: copian el texto visible, ya con tus datos, sin las líneas de comentario
   for (const pre of document.querySelectorAll('.cmd pre')) {
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = 'Copiar';
+    b.setAttribute('aria-label', 'Copiar comando');
     b.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(pre.textContent.replace(/^# .*\n/gm, ''));
@@ -510,6 +714,81 @@ sudo nmap -sn $RED_CASA</pre></div>
     });
     pre.parentElement.append(b);
   }
+
+  // Tus datos: cambia los valores de ejemplo de los comandos por los tuyos
+  const claves = { 'ip-de-tu-servidor': 'ip', 'red-de-tu-casa/24': 'red', 'wlp1s0': 'iface', 'tudominio.com': 'dominio', 'usuario': 'usuario' };
+  const patron = /ip-de-tu-servidor|red-de-tu-casa\/24|wlp1s0|tudominio\.com|usuario(?=@)/g;
+  for (const el of document.querySelectorAll('main pre, main :not(pre) > code')) {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const nodos = [];
+    while (walker.nextNode()) if (walker.currentNode.data.search(patron) !== -1) nodos.push(walker.currentNode);
+    for (const n of nodos) {
+      const frag = document.createDocumentFragment();
+      let ult = 0;
+      for (const m of n.data.matchAll(patron)) {
+        frag.append(n.data.slice(ult, m.index));
+        const s = document.createElement('span');
+        s.dataset.k = claves[m[0]];
+        s.dataset.d = m[0];
+        s.textContent = m[0];
+        frag.append(s);
+        ult = m.index + m[0].length;
+      }
+      frag.append(n.data.slice(ult));
+      n.replaceWith(frag);
+    }
+  }
+  const form = document.getElementById('datos');
+  const pintar = () => {
+    const datos = store.get('datos', {});
+    for (const s of document.querySelectorAll('span[data-k]')) {
+      const v = (datos[s.dataset.k] || '').trim();
+      s.textContent = v || s.dataset.d;
+      s.classList.toggle('v', !!v);
+    }
+  };
+  const datos = store.get('datos', {});
+  for (const i of form.elements) if (i.name) { i.value = datos[i.name] || ''; i.maxLength = 80 }
+  form.addEventListener('input', () => {
+    const d = {};
+    for (const i of form.elements) if (i.name && i.value.trim()) d[i.name] = i.value.trim();
+    store.set('datos', d);
+    pintar();
+  });
+  document.getElementById('borrar').addEventListener('click', () => {
+    store.del('datos');
+    form.reset();
+    pintar();
+  });
+  pintar();
+
+  // Progreso: marca cada fase como hecha al pasar su comprobación
+  const fases = [...document.querySelectorAll('section .phase .check')].map(p => p.closest('section'));
+  const hecho = new Set(store.get('hecho', []));
+  const progreso = document.getElementById('progreso');
+  const actualizar = () => {
+    for (const a of document.querySelectorAll('nav.scroll a')) a.classList.toggle('ok', hecho.has(a.hash.slice(1)));
+    const n = fases.filter(s => hecho.has(s.id)).length;
+    progreso.textContent = n ? `${n} de ${fases.length} fases hechas` : '';
+    store.set('hecho', [...hecho]);
+  };
+  for (const s of fases) {
+    const box = s.querySelector('.check');
+    if (!box) continue;
+    const l = document.createElement('label');
+    const c = document.createElement('input');
+    c.type = 'checkbox';
+    c.checked = hecho.has(s.id);
+    box.classList.toggle('ok', c.checked);
+    c.addEventListener('change', () => {
+      c.checked ? hecho.add(s.id) : hecho.delete(s.id);
+      box.classList.toggle('ok', c.checked);
+      actualizar();
+    });
+    l.append(c, 'Comprobado: fase hecha');
+    box.append(l);
+  }
+  actualizar();
 }
 </script>
 </body>
