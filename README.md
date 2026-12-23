@@ -8,7 +8,7 @@ Guía paso a paso para convertir un PC o portátil viejo con Debian en el servid
 - **Webs privadas en Internet sin abrir puertos web**, con login y doble factor (Cloudflare Tunnel + Access).
 - **VPN propia** para entrar en la red de casa desde fuera (WireGuard). Es lo único que abre un puerto en el router: UDP 51820.
 
-Está escrita a partir de una instalación real, probada en un Ryzen 3 con 5,6 GiB de RAM.
+Está escrita a partir de una instalación real, probada en un portátil Ryzen 3 con 5,6 GiB de RAM. El servidor funciona ahora en otro portátil con 8 GB.
 
 ## Fases
 
